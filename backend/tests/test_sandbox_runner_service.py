@@ -173,11 +173,23 @@ class TestComposeAndDockerfileIsolation:
 
 
 class TestRunnerSecurityAndRuntimeControls:
-    def test_config_pins_sandbox_image_by_digest_and_validates_runtime(self) -> None:
+    def test_config_pins_sandbox_image_by_digest_and_validates_runtime(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.delenv("SANDBOX_IMAGE", raising=False)
+        monkeypatch.delenv("SANDBOX_RUNTIME", raising=False)
+
         settings = Settings(_env_file=None)
         assert settings.sandbox_image == DEFAULT_SANDBOX_IMAGE_DIGEST
         assert is_digest_pinned_image(settings.sandbox_image) is True
         assert ":latest" not in settings.sandbox_image
+
+        ci_digest = "sha256:" + ("a" * 64)
+        monkeypatch.setenv("SANDBOX_IMAGE", ci_digest)
+        ci_settings = Settings(_env_file=None, SANDBOX_REQUIRE_DIGEST=True)
+        assert ci_settings.sandbox_image == ci_digest
+        assert is_digest_pinned_image(ci_settings.sandbox_image) is True
 
         strict_ok = Settings(
             _env_file=None,
