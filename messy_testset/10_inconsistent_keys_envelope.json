@@ -1,0 +1,480 @@
+{
+ "page": 1,
+ "next": null,
+ "data": {
+  "records": [
+   {
+    "id": "43464098",
+    "name": "Rohan Patel",
+    "email": "user000@example.com",
+    "phone": "+915018159083",
+    "signup": "2022-03-18",
+    "plan": "Free",
+    "mrr": "2073.55",
+    "active": true,
+    "country": "Germany"
+   },
+   {
+    "customer_id": "12175295",
+    "userName": "José Patel",
+    "e_mail": "user001@example.com",
+    "tel": "+915091390996",
+    "signup_date": "2022-04-12",
+    "tier": "Pro",
+    "monthly_revenue": 44.22,
+    "is_active": true,
+    "country": "Germany"
+   },
+   {
+    "ID": "38870701",
+    "fullName": "Arjun Singh",
+    "contactEmail": "user002@example.com",
+    "createdAt": 1754006400,
+    "Plan": "Pro",
+    "MRR": {
+     "amount": "1752.43",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "India"
+   },
+   {
+    "id": "75748231",
+    "name": "Aarav Núñez",
+    "email": "user003@example.com",
+    "phone": "+915378657975",
+    "signup": "2023-09-06",
+    "plan": "Pro",
+    "mrr": "3964.83",
+    "active": true,
+    "country": "Germany"
+   },
+   {
+    "customer_id": "10986394",
+    "userName": "Zoë Iyer",
+    "e_mail": "user004@example.com",
+    "tel": "+915875749118",
+    "signup_date": "2024-05-06",
+    "tier": "Pro",
+    "monthly_revenue": 3769.59,
+    "is_active": true,
+    "country": "Brazil"
+   },
+   {
+    "ID": "56599396",
+    "fullName": "Aarav Dubois",
+    "contactEmail": "user005@example.com",
+    "createdAt": 1721692800,
+    "Plan": "Free",
+    "MRR": {
+     "amount": "4203.85",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "USA",
+    "phoneNumber": "+915189555979"
+   },
+   {
+    "id": "63632402",
+    "name": "Chloé Dubois",
+    "email": "user006@example.com",
+    "phone": "+915104974650",
+    "signup": "2024-08-03",
+    "plan": "Team",
+    "mrr": "681.05",
+    "active": true,
+    "country": "Brazil"
+   },
+   {
+    "customer_id": "07912729",
+    "userName": "Ananya Iyer",
+    "e_mail": "user007@example.com",
+    "tel": "+915236671276",
+    "signup_date": "2025-01-30",
+    "tier": "Team",
+    "monthly_revenue": 4431.47,
+    "is_active": true,
+    "country": "Brazil"
+   },
+   {
+    "ID": "73849219",
+    "fullName": "Vikram O’Neil",
+    "contactEmail": "user008@example.com",
+    "createdAt": 1757462400,
+    "Plan": "Pro",
+    "MRR": {
+     "amount": "-136.76",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "France"
+   },
+   {
+    "id": "24473647",
+    "name": "Vikram Iyer",
+    "email": "user009@example.com",
+    "phone": "+915026859952",
+    "signup": "2024-11-21",
+    "plan": "Free",
+    "mrr": "2194.12",
+    "active": false,
+    "country": "France"
+   },
+   {
+    "customer_id": "52664206",
+    "userName": "Arjun Patel",
+    "e_mail": "user010@example.com",
+    "tel": "+915617603137",
+    "signup_date": "2022-11-29",
+    "tier": "Free",
+    "monthly_revenue": 1582.86,
+    "is_active": true,
+    "country": "India"
+   },
+   {
+    "ID": "00031311",
+    "fullName": "Zoë Singh",
+    "contactEmail": "user011@example.com",
+    "createdAt": 1667260800,
+    "Plan": "Team",
+    "MRR": {
+     "amount": "4809.40",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "USA",
+    "phoneNumber": "+915815901396"
+   },
+   {
+    "id": "63639533",
+    "name": "Priya Verma",
+    "email": "user012@example.com",
+    "phone": "+915777741215",
+    "signup": "2023-06-27",
+    "plan": "Enterprise",
+    "mrr": "4145.58",
+    "active": true,
+    "country": "France"
+   },
+   {
+    "customer_id": "03099856",
+    "userName": "Ananya García",
+    "e_mail": "user013@example.com",
+    "tel": "+915528084148",
+    "signup_date": "2024-01-22",
+    "tier": "Pro",
+    "monthly_revenue": 1664.87,
+    "is_active": false,
+    "country": "France"
+   },
+   {
+    "ID": "72687909",
+    "fullName": "Ravi García",
+    "contactEmail": "user014@example.com",
+    "createdAt": 1728172800,
+    "Plan": "Team",
+    "MRR": {
+     "amount": "3632.56",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "India"
+   },
+   {
+    "id": "37502922",
+    "name": "Sneha Iyer",
+    "email": "user015@example.com",
+    "phone": "+915395755131",
+    "signup": "2023-04-10",
+    "plan": "Enterprise",
+    "mrr": "831.30",
+    "active": true,
+    "country": "Brazil"
+   },
+   {
+    "customer_id": "83760774",
+    "userName": "Zoë Sharma",
+    "e_mail": "user016@example.com",
+    "tel": "+915751163726",
+    "signup_date": "2025-07-26",
+    "tier": "Team",
+    "monthly_revenue": 254.81,
+    "is_active": false,
+    "country": "Brazil"
+   },
+   {
+    "ID": "62164356",
+    "fullName": "Arjun O’Neil",
+    "contactEmail": "user017@example.com",
+    "createdAt": 1749168000,
+    "Plan": "Enterprise",
+    "MRR": {
+     "amount": "3245.97",
+     "ccy": "USD"
+    },
+    "status": "inactive",
+    "Country": "Germany",
+    "phoneNumber": "+915122202972"
+   },
+   {
+    "id": "73639905",
+    "name": "José Singh",
+    "email": "user018@example.com",
+    "phone": "+915001826330",
+    "signup": "2023-05-31",
+    "plan": "Pro",
+    "mrr": "1335.98",
+    "active": true,
+    "country": "France"
+   },
+   {
+    "customer_id": "43753545",
+    "userName": "Vikram García",
+    "e_mail": "user019@example.com",
+    "tel": "+915620579868",
+    "signup_date": "2022-09-25",
+    "tier": "Pro",
+    "monthly_revenue": 2544.68,
+    "is_active": true,
+    "country": "Brazil"
+   },
+   {
+    "ID": "24576325",
+    "fullName": "Zoë Sharma",
+    "contactEmail": "user020@example.com",
+    "createdAt": 1761696000,
+    "Plan": "Enterprise",
+    "MRR": {
+     "amount": "3911.84",
+     "ccy": "USD"
+    },
+    "status": "inactive",
+    "Country": "France"
+   },
+   {
+    "id": "07626597",
+    "name": "Ananya Gupta",
+    "email": "user021@example.com",
+    "phone": "+915401878017",
+    "signup": "2023-10-29",
+    "plan": "Pro",
+    "mrr": "3431.90",
+    "active": true,
+    "country": "France"
+   },
+   {
+    "customer_id": "71576360",
+    "userName": "Ravi Mishra",
+    "e_mail": "user022@example.com",
+    "tel": "+915838483726",
+    "signup_date": "2022-09-07",
+    "tier": "Enterprise",
+    "monthly_revenue": 2117.97,
+    "is_active": true,
+    "country": "Germany"
+   },
+   {
+    "ID": "57490645",
+    "fullName": "Priya Gupta",
+    "contactEmail": "user023@example.com",
+    "createdAt": 1657584000,
+    "Plan": "Enterprise",
+    "MRR": {
+     "amount": "4439.59",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "Germany",
+    "phoneNumber": "+915412524273"
+   },
+   {
+    "id": "21671608",
+    "name": "Chloé Patel",
+    "email": "user024@example.com",
+    "phone": "+915865635515",
+    "signup": "2022-02-09",
+    "plan": "Team",
+    "mrr": "2704.81",
+    "active": true,
+    "country": "India"
+   },
+   {
+    "customer_id": "51585854",
+    "userName": "Neha García",
+    "e_mail": "user025@example.com",
+    "tel": "+915948113114",
+    "signup_date": "2023-07-11",
+    "tier": "Free",
+    "monthly_revenue": 4549.51,
+    "is_active": false,
+    "country": "USA"
+   },
+   {
+    "ID": "17388653",
+    "fullName": "Meera Patel",
+    "contactEmail": "user026@example.com",
+    "createdAt": 1690329600,
+    "Plan": "Free",
+    "MRR": {
+     "amount": "3992.14",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "Brazil"
+   },
+   {
+    "id": "09719256",
+    "name": "Vikram Sharma",
+    "email": "user027@example.com",
+    "phone": "+915141931417",
+    "signup": "2022-01-24",
+    "plan": "Team",
+    "mrr": "2699.64",
+    "active": true,
+    "country": "USA"
+   },
+   {
+    "customer_id": "83443626",
+    "userName": "Rohan Sharma",
+    "e_mail": "user028@example.com",
+    "tel": "+915831240234",
+    "signup_date": "2025-07-11",
+    "tier": "Team",
+    "monthly_revenue": 2584.41,
+    "is_active": false,
+    "country": "USA"
+   },
+   {
+    "ID": "59819080",
+    "fullName": "José Dubois",
+    "contactEmail": "user029@example.com",
+    "createdAt": 1738454400,
+    "Plan": "Pro",
+    "MRR": {
+     "amount": "2496.07",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "Brazil",
+    "phoneNumber": "+915245040008"
+   },
+   {
+    "id": "14264841",
+    "name": "Søren Dubois",
+    "email": "user030@example.com",
+    "phone": "+915678684335",
+    "signup": "2023-02-11",
+    "plan": "Pro",
+    "mrr": "1921.78",
+    "active": false,
+    "country": "India"
+   },
+   {
+    "customer_id": "17423956",
+    "userName": "Aarav Verma",
+    "e_mail": "user031@example.com",
+    "tel": "+915462016849",
+    "signup_date": "2023-05-12",
+    "tier": "Team",
+    "monthly_revenue": 37.17,
+    "is_active": true,
+    "country": "Germany"
+   },
+   {
+    "ID": "36109496",
+    "fullName": "Sneha Sharma",
+    "contactEmail": "user032@example.com",
+    "createdAt": 1704067200,
+    "Plan": "Pro",
+    "MRR": {
+     "amount": "-194.40",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "India"
+   },
+   {
+    "id": "63705590",
+    "name": "Vikram García",
+    "email": "user033@example.com",
+    "phone": "+915338014126",
+    "signup": "2025-04-16",
+    "plan": "Free",
+    "mrr": "1865.58",
+    "active": true,
+    "country": "USA"
+   },
+   {
+    "customer_id": "84512861",
+    "userName": "Ananya Verma",
+    "e_mail": "user034@example.com",
+    "tel": "+915982965724",
+    "signup_date": "2025-06-21",
+    "tier": "Pro",
+    "monthly_revenue": 29.57,
+    "is_active": false,
+    "country": "France"
+   },
+   {
+    "ID": "84199093",
+    "fullName": "Arjun O’Neil",
+    "contactEmail": "user035@example.com",
+    "createdAt": 1646438400,
+    "Plan": "Free",
+    "MRR": {
+     "amount": "497.79",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "India",
+    "phoneNumber": "+915828890931"
+   },
+   {
+    "id": "50548848",
+    "name": "Meera Mishra",
+    "email": "user036@example.com",
+    "phone": "+915800837407",
+    "signup": "2022-05-24",
+    "plan": "Free",
+    "mrr": "3256.62",
+    "active": true,
+    "country": "Brazil"
+   },
+   {
+    "customer_id": "33848843",
+    "userName": "Ravi Verma",
+    "e_mail": "user037@example.com",
+    "tel": "+915433377617",
+    "signup_date": "2025-11-01",
+    "tier": "Team",
+    "monthly_revenue": 3821.13,
+    "is_active": true,
+    "country": "Germany"
+   },
+   {
+    "ID": "10398092",
+    "fullName": "Zoë Singh",
+    "contactEmail": "user038@example.com",
+    "createdAt": 1726876800,
+    "Plan": "Team",
+    "MRR": {
+     "amount": "4898.74",
+     "ccy": "USD"
+    },
+    "status": "active",
+    "Country": "Germany"
+   },
+   {
+    "id": "90691947",
+    "name": "Sneha Iyer",
+    "email": "user039@example.com",
+    "phone": "+915847771834",
+    "signup": "2022-06-25",
+    "plan": "Enterprise",
+    "mrr": "-108.23",
+    "active": true,
+    "country": "India"
+   }
+  ]
+ }
+}

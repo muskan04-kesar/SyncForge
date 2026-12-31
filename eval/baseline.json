@@ -1,0 +1,1095 @@
+{
+  "schema_version": "1.0",
+  "timestamp_utc": "2026-12-20T13:11:49.776975+00:00",
+  "mode": "live",
+  "dataset_label": "canonical",
+  "seed": null,
+  "testset_dir": "C:\\Users\\H P\\OneDrive\\Desktop\\SyncForge\\messy_testset",
+  "summary": {
+    "total_files": 12,
+    "files_verified": 12,
+    "first_try_passes": 11,
+    "first_try_pass_rate_pct": 91.67,
+    "avg_attempts": 1.08,
+    "avg_retries": 0.08,
+    "total_cells": 3712,
+    "exact_match_cells": 3712,
+    "wrong_cells": 0,
+    "flagged_cells": 45,
+    "silent_loss_cells": 0,
+    "overall_accuracy_pct": 100.0,
+    "mean_file_accuracy_pct": 100.0,
+    "total_pii_leaks": 0,
+    "total_prompt_tokens": 109545,
+    "total_completion_tokens": 26510,
+    "total_tokens": 136055,
+    "total_latency_ms": 109320.51
+  },
+  "files": [
+    {
+      "file": "01_mixed_dates_currency.csv",
+      "final_status": "verified",
+      "first_try_pass": false,
+      "attempts": 2,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "sandbox_timeout",
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 15808,
+        "completion_tokens": 3736,
+        "total_tokens": 19544
+      },
+      "latency_ms": 19473.76,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "02_german_semicolon_bom.csv",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 8591,
+        "completion_tokens": 2087,
+        "total_tokens": 10678
+      },
+      "latency_ms": 8783.84,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "03_duplicate_headers_whitespace.csv",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 9195,
+        "completion_tokens": 2344,
+        "total_tokens": 11539
+      },
+      "latency_ms": 8402.18,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "04_preamble_footer_pagebreak.csv",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 8535,
+        "completion_tokens": 2172,
+        "total_tokens": 10707
+      },
+      "latency_ms": 8899.05,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "05_nested_customers.json",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 9560,
+        "completion_tokens": 2424,
+        "total_tokens": 11984
+      },
+      "latency_ms": 8657.05,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "06_ndjson_type_drift.jsonl",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 8537,
+        "completion_tokens": 2121,
+        "total_tokens": 10658
+      },
+      "latency_ms": 8180.63,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "07_excel_damaged.csv",
+      "final_status": "verified_with_flags",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 8537,
+        "completion_tokens": 2298,
+        "total_tokens": 10835
+      },
+      "latency_ms": 7793.86,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 45,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 5,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 40,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "08_null_variants.csv",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 8519,
+        "completion_tokens": 2220,
+        "total_tokens": 10739
+      },
+      "latency_ms": 8684.91,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "09_decimal_precision_trap.csv",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 5793,
+        "completion_tokens": 1216,
+        "total_tokens": 7009
+      },
+      "latency_ms": 6418.2,
+      "total_cells": 62,
+      "exact_match_cells": 62,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "order_id": {
+          "total_cells": 31,
+          "exact_match_cells": 31,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "line_total": {
+          "total_cells": 31,
+          "exact_match_cells": 31,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "10_inconsistent_keys_envelope.json",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 12887,
+        "completion_tokens": 2898,
+        "total_tokens": 15785
+      },
+      "latency_ms": 9057.91,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "11_cp1252_nbsp.csv",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 8521,
+        "completion_tokens": 1987,
+        "total_tokens": 10508
+      },
+      "latency_ms": 8048.89,
+      "total_cells": 360,
+      "exact_match_cells": 360,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "full_name": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "email": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "phone": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "signup_date": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "plan": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "mrr": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "active": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "country": {
+          "total_cells": 40,
+          "exact_match_cells": 40,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "12_pii_in_freetext.csv",
+      "final_status": "verified",
+      "first_try_pass": true,
+      "attempts": 1,
+      "cache_hit": false,
+      "failure_classes_per_attempt": [
+        "none"
+      ],
+      "pii_leak_count": 0,
+      "tokens": {
+        "prompt_tokens": 5062,
+        "completion_tokens": 1007,
+        "total_tokens": 6069
+      },
+      "latency_ms": 6920.23,
+      "total_cells": 50,
+      "exact_match_cells": 50,
+      "wrong_cells": 0,
+      "flagged_cells": 0,
+      "silent_loss_cells": 0,
+      "accuracy_pct": 100.0,
+      "columns": {
+        "customer_id": {
+          "total_cells": 25,
+          "exact_match_cells": 25,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        },
+        "notes": {
+          "total_cells": 25,
+          "exact_match_cells": 25,
+          "wrong_cells": 0,
+          "flagged_cells": 0,
+          "silent_loss_cells": 0,
+          "accuracy_pct": 100.0
+        }
+      },
+      "error": null
+    }
+  ]
+}

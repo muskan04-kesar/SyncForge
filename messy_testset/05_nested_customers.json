@@ -1,0 +1,1362 @@
+[
+  {
+    "id": "43464098",
+    "name": {
+      "first": "Rohan",
+      "last": "Patel"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt0@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user000@example.com",
+          "primary": true
+        }
+      ],
+      "phone": null
+    },
+    "billing": {
+      "plan": "Free",
+      "amount": {
+        "value": "2073.55",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-03-18T00:00:00Z",
+      "active": true,
+      "country": "Germany"
+    }
+  },
+  {
+    "id": "12175295",
+    "name": {
+      "first": "José",
+      "last": "Patel"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user001@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt1@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915091390996"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "44.22",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-04-12T00:00:00Z",
+      "active": true,
+      "country": "Germany"
+    }
+  },
+  {
+    "id": "38870701",
+    "name": {
+      "first": "Arjun",
+      "last": "Singh"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user002@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt2@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915819482199"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "1752.43",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-08-01T00:00:00Z",
+      "active": true,
+      "country": "India"
+    }
+  },
+  {
+    "id": "75748231",
+    "name": {
+      "first": "Aarav",
+      "last": "Núñez"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt3@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user003@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915378657975"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "3964.83",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2023-09-06T00:00:00Z",
+      "active": true,
+      "country": "Germany"
+    }
+  },
+  {
+    "id": "10986394",
+    "name": {
+      "first": "Zoë",
+      "last": "Iyer"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user004@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt4@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915875749118"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "3769.59",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2024-05-06T00:00:00Z",
+      "active": true,
+      "country": "Brazil"
+    }
+  },
+  {
+    "id": "56599396",
+    "name": {
+      "first": "Aarav",
+      "last": "Dubois"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user005@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt5@example.net",
+          "primary": false
+        }
+      ],
+      "phone": null
+    },
+    "billing": {
+      "plan": "Free",
+      "amount": {
+        "value": "4203.85",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2024-07-23T00:00:00Z",
+      "active": true,
+      "country": "USA"
+    }
+  },
+  {
+    "id": "63632402",
+    "name": {
+      "first": "Chloé",
+      "last": "Dubois"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt6@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user006@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915104974650"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "681.05",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2024-08-03T00:00:00Z",
+      "active": true,
+      "country": "Brazil"
+    }
+  },
+  {
+    "id": "07912729",
+    "name": {
+      "first": "Ananya",
+      "last": "Iyer"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user007@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt7@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915236671276"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "4431.47",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-01-30T00:00:00Z",
+      "active": true,
+      "country": "Brazil"
+    }
+  },
+  {
+    "id": "73849219",
+    "name": {
+      "first": "Vikram",
+      "last": "O’Neil"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt8@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user008@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915656321223"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "-136.76",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-09-10T00:00:00Z",
+      "active": true,
+      "country": "France"
+    }
+  },
+  {
+    "id": "24473647",
+    "name": {
+      "first": "Vikram",
+      "last": "Iyer"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user009@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt9@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915026859952"
+    },
+    "billing": {
+      "plan": "Free",
+      "amount": {
+        "value": "2194.12",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2024-11-21T00:00:00Z",
+      "active": false,
+      "country": "France"
+    }
+  },
+  {
+    "id": "52664206",
+    "name": {
+      "first": "Arjun",
+      "last": "Patel"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user010@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt10@example.net",
+          "primary": false
+        }
+      ],
+      "phone": null
+    },
+    "billing": {
+      "plan": "Free",
+      "amount": {
+        "value": "1582.86",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-11-29T00:00:00Z",
+      "active": true,
+      "country": "India"
+    }
+  },
+  {
+    "id": "00031311",
+    "name": {
+      "first": "Zoë",
+      "last": "Singh"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt11@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user011@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915815901396"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "4809.40",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-11-01T00:00:00Z",
+      "active": true,
+      "country": "USA"
+    }
+  },
+  {
+    "id": "63639533",
+    "name": {
+      "first": "Priya",
+      "last": "Verma"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user012@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt12@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915777741215"
+    },
+    "billing": {
+      "plan": "Enterprise",
+      "amount": {
+        "value": "4145.58",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2023-06-27T00:00:00Z",
+      "active": true,
+      "country": "France"
+    }
+  },
+  {
+    "id": "03099856",
+    "name": {
+      "first": "Ananya",
+      "last": "García"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt13@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user013@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915528084148"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "1664.87",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2024-01-22T00:00:00Z",
+      "active": false,
+      "country": "France"
+    }
+  },
+  {
+    "id": "72687909",
+    "name": {
+      "first": "Ravi",
+      "last": "García"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt14@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user014@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915539336338"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "3632.56",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2024-10-06T00:00:00Z",
+      "active": true,
+      "country": "India"
+    }
+  },
+  {
+    "id": "37502922",
+    "name": {
+      "first": "Sneha",
+      "last": "Iyer"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user015@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt15@example.net",
+          "primary": false
+        }
+      ],
+      "phone": null
+    },
+    "billing": {
+      "plan": "Enterprise",
+      "amount": {
+        "value": "831.30",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2023-04-10T00:00:00Z",
+      "active": true,
+      "country": "Brazil"
+    }
+  },
+  {
+    "id": "83760774",
+    "name": {
+      "first": "Zoë",
+      "last": "Sharma"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt16@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user016@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915751163726"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "254.81",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-07-26T00:00:00Z",
+      "active": false,
+      "country": "Brazil"
+    }
+  },
+  {
+    "id": "62164356",
+    "name": {
+      "first": "Arjun",
+      "last": "O’Neil"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user017@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt17@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915122202972"
+    },
+    "billing": {
+      "plan": "Enterprise",
+      "amount": {
+        "value": "3245.97",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-06-06T00:00:00Z",
+      "active": false,
+      "country": "Germany"
+    }
+  },
+  {
+    "id": "73639905",
+    "name": {
+      "first": "José",
+      "last": "Singh"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user018@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt18@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915001826330"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "1335.98",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2023-05-31T00:00:00Z",
+      "active": true,
+      "country": "France"
+    }
+  },
+  {
+    "id": "43753545",
+    "name": {
+      "first": "Vikram",
+      "last": "García"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt19@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user019@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915620579868"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "2544.68",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-09-25T00:00:00Z",
+      "active": true,
+      "country": "Brazil"
+    }
+  },
+  {
+    "id": "24576325",
+    "name": {
+      "first": "Zoë",
+      "last": "Sharma"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt20@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user020@example.com",
+          "primary": true
+        }
+      ],
+      "phone": null
+    },
+    "billing": {
+      "plan": "Enterprise",
+      "amount": {
+        "value": "3911.84",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-10-29T00:00:00Z",
+      "active": false,
+      "country": "France"
+    }
+  },
+  {
+    "id": "07626597",
+    "name": {
+      "first": "Ananya",
+      "last": "Gupta"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user021@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt21@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915401878017"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "3431.90",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2023-10-29T00:00:00Z",
+      "active": true,
+      "country": "France"
+    }
+  },
+  {
+    "id": "71576360",
+    "name": {
+      "first": "Ravi",
+      "last": "Mishra"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user022@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt22@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915838483726"
+    },
+    "billing": {
+      "plan": "Enterprise",
+      "amount": {
+        "value": "2117.97",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-09-07T00:00:00Z",
+      "active": true,
+      "country": "Germany"
+    }
+  },
+  {
+    "id": "57490645",
+    "name": {
+      "first": "Priya",
+      "last": "Gupta"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt23@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user023@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915412524273"
+    },
+    "billing": {
+      "plan": "Enterprise",
+      "amount": {
+        "value": "4439.59",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-07-12T00:00:00Z",
+      "active": true,
+      "country": "Germany"
+    }
+  },
+  {
+    "id": "21671608",
+    "name": {
+      "first": "Chloé",
+      "last": "Patel"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user024@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt24@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915865635515"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "2704.81",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-02-09T00:00:00Z",
+      "active": true,
+      "country": "India"
+    }
+  },
+  {
+    "id": "51585854",
+    "name": {
+      "first": "Neha",
+      "last": "García"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user025@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt25@example.net",
+          "primary": false
+        }
+      ],
+      "phone": null
+    },
+    "billing": {
+      "plan": "Free",
+      "amount": {
+        "value": "4549.51",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2023-07-11T00:00:00Z",
+      "active": false,
+      "country": "USA"
+    }
+  },
+  {
+    "id": "17388653",
+    "name": {
+      "first": "Meera",
+      "last": "Patel"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user026@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt26@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915462889751"
+    },
+    "billing": {
+      "plan": "Free",
+      "amount": {
+        "value": "3992.14",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2023-07-26T00:00:00Z",
+      "active": true,
+      "country": "Brazil"
+    }
+  },
+  {
+    "id": "09719256",
+    "name": {
+      "first": "Vikram",
+      "last": "Sharma"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user027@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt27@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915141931417"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "2699.64",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-01-24T00:00:00Z",
+      "active": true,
+      "country": "USA"
+    }
+  },
+  {
+    "id": "83443626",
+    "name": {
+      "first": "Rohan",
+      "last": "Sharma"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt28@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user028@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915831240234"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "2584.41",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-07-11T00:00:00Z",
+      "active": false,
+      "country": "USA"
+    }
+  },
+  {
+    "id": "59819080",
+    "name": {
+      "first": "José",
+      "last": "Dubois"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user029@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt29@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915245040008"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "2496.07",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-02-02T00:00:00Z",
+      "active": true,
+      "country": "Brazil"
+    }
+  },
+  {
+    "id": "14264841",
+    "name": {
+      "first": "Søren",
+      "last": "Dubois"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user030@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt30@example.net",
+          "primary": false
+        }
+      ],
+      "phone": null
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "1921.78",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2023-02-11T00:00:00Z",
+      "active": false,
+      "country": "India"
+    }
+  },
+  {
+    "id": "17423956",
+    "name": {
+      "first": "Aarav",
+      "last": "Verma"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user031@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt31@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915462016849"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "37.17",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2023-05-12T00:00:00Z",
+      "active": true,
+      "country": "Germany"
+    }
+  },
+  {
+    "id": "36109496",
+    "name": {
+      "first": "Sneha",
+      "last": "Sharma"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt32@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user032@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915455853043"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "-194.40",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2024-01-01T00:00:00Z",
+      "active": true,
+      "country": "India"
+    }
+  },
+  {
+    "id": "63705590",
+    "name": {
+      "first": "Vikram",
+      "last": "García"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt33@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user033@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915338014126"
+    },
+    "billing": {
+      "plan": "Free",
+      "amount": {
+        "value": "1865.58",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-04-16T00:00:00Z",
+      "active": true,
+      "country": "USA"
+    }
+  },
+  {
+    "id": "84512861",
+    "name": {
+      "first": "Ananya",
+      "last": "Verma"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt34@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user034@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915982965724"
+    },
+    "billing": {
+      "plan": "Pro",
+      "amount": {
+        "value": "29.57",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-06-21T00:00:00Z",
+      "active": false,
+      "country": "France"
+    }
+  },
+  {
+    "id": "84199093",
+    "name": {
+      "first": "Arjun",
+      "last": "O’Neil"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user035@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt35@example.net",
+          "primary": false
+        }
+      ],
+      "phone": null
+    },
+    "billing": {
+      "plan": "Free",
+      "amount": {
+        "value": "497.79",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-03-05T00:00:00Z",
+      "active": true,
+      "country": "India"
+    }
+  },
+  {
+    "id": "50548848",
+    "name": {
+      "first": "Meera",
+      "last": "Mishra"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user036@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt36@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915800837407"
+    },
+    "billing": {
+      "plan": "Free",
+      "amount": {
+        "value": "3256.62",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-05-24T00:00:00Z",
+      "active": true,
+      "country": "Brazil"
+    }
+  },
+  {
+    "id": "33848843",
+    "name": {
+      "first": "Ravi",
+      "last": "Verma"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user037@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt37@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915433377617"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "3821.13",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2025-11-01T00:00:00Z",
+      "active": true,
+      "country": "Germany"
+    }
+  },
+  {
+    "id": "10398092",
+    "name": {
+      "first": "Zoë",
+      "last": "Singh"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "personal",
+          "value": "alt38@example.net",
+          "primary": false
+        },
+        {
+          "type": "work",
+          "value": "user038@example.com",
+          "primary": true
+        }
+      ],
+      "phone": "+915544992070"
+    },
+    "billing": {
+      "plan": "Team",
+      "amount": {
+        "value": "4898.74",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2024-09-21T00:00:00Z",
+      "active": true,
+      "country": "Germany"
+    }
+  },
+  {
+    "id": "90691947",
+    "name": {
+      "first": "Sneha",
+      "last": "Iyer"
+    },
+    "contact": {
+      "emails": [
+        {
+          "type": "work",
+          "value": "user039@example.com",
+          "primary": true
+        },
+        {
+          "type": "personal",
+          "value": "alt39@example.net",
+          "primary": false
+        }
+      ],
+      "phone": "+915847771834"
+    },
+    "billing": {
+      "plan": "Enterprise",
+      "amount": {
+        "value": "-108.23",
+        "currency": "USD"
+      }
+    },
+    "meta": {
+      "signup": "2022-06-25T00:00:00Z",
+      "active": true,
+      "country": "India"
+    }
+  }
+]

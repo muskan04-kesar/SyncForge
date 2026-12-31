@@ -1,0 +1,41 @@
+ Customer ID,NAME ,e-mail,Phone,phone,Signup Date,PLAN,MRR,Active,Country
+43464098,  Rohan Patel ,user000@example.com,,5018159083,2022-03-18,FREE,2073.55,1,Germany
+12175295,  José Patel ,user001@example.com,50913-90996,,2022-04-12,PRO,44.22,TRUE,Germany
+38870701,  Arjun Singh ,user002@example.com,,+91 58194 82199,2025-08-01,PRO,1752.43,TRUE,India
+75748231,  Aarav Núñez ,user003@example.com,5378657975,,2023-09-06,PRO,3964.83,1,Germany
+10986394,  Zoë Iyer ,user004@example.com,,05875749118,2024-05-06,PRO,3769.59,1,Brazil
+56599396,  Aarav Dubois ,user005@example.com,+915189555979,,2024-07-23,FREE,4203.85,TRUE,USA
+63632402,  Chloé Dubois ,user006@example.com,,5104974650,2024-08-03,TEAM,681.05,Active,Brazil
+07912729,  Ananya Iyer ,user007@example.com,5236671276,,2025-01-30,TEAM,4431.47,1,Brazil
+73849219,  Vikram O’Neil ,user008@example.com,,+91 56563 21223,2025-09-10,PRO,-136.76,TRUE,France
+24473647,  Vikram Iyer ,user009@example.com,+91 50268 59952,,2024-11-21,FREE,2194.12,no,France
+52664206,  Arjun Patel ,user010@example.com,,+91 56176 03137,2022-11-29,FREE,1582.86,Active,India
+00031311,  Zoë Singh ,user011@example.com,+915815901396,,2022-11-01,TEAM,4809.40,1,USA
+63639533,  Priya Verma ,user012@example.com,,+915777741215,2023-06-27,ENTERPRISE,4145.58,Active,France
+03099856,  Ananya García ,user013@example.com,+915528084148,,2024-01-22,PRO,1664.87,FALSE,France
+72687909,  Ravi García ,user014@example.com,,+91 55393 36338,2024-10-06,TEAM,3632.56,yes,India
+37502922,  Sneha Iyer ,user015@example.com,05395755131,,2023-04-10,ENTERPRISE,831.30,TRUE,Brazil
+83760774,  Zoë Sharma ,user016@example.com,,57511-63726,2025-07-26,TEAM,254.81,no,Brazil
+62164356,  Arjun O’Neil ,user017@example.com,51222-02972,,2025-06-06,ENTERPRISE,3245.97,Inactive,Germany
+73639905,  José Singh ,user018@example.com,,5001826330,2023-05-31,PRO,1335.98,TRUE,France
+43753545,  Vikram García ,user019@example.com,+915620579868,,2022-09-25,PRO,2544.68,TRUE,Brazil
+24576325,  Zoë Sharma ,user020@example.com,,52227-91805,2025-10-29,ENTERPRISE,3911.84,Inactive,France
+07626597,  Ananya Gupta ,user021@example.com,05401878017,,2023-10-29,PRO,3431.90,yes,France
+71576360,  Ravi Mishra ,user022@example.com,,5838483726,2022-09-07,ENTERPRISE,2117.97,Y,Germany
+57490645,  Priya Gupta ,user023@example.com,+91 54125 24273,,2022-07-12,ENTERPRISE,4439.59,Active,Germany
+21671608,  Chloé Patel ,user024@example.com,,+915865635515,2022-02-09,TEAM,2704.81,TRUE,India
+51585854,  Neha García ,user025@example.com,05948113114,,2023-07-11,FREE,4549.51,N,USA
+17388653,  Meera Patel ,user026@example.com,,5462889751,2023-07-26,FREE,3992.14,Y,Brazil
+09719256,  Vikram Sharma ,user027@example.com,51419-31417,,2022-01-24,TEAM,2699.64,yes,USA
+83443626,  Rohan Sharma ,user028@example.com,,5831240234,2025-07-11,TEAM,2584.41,Inactive,USA
+59819080,  José Dubois ,user029@example.com,+91 52450 40008,,2025-02-02,PRO,2496.07,Active,Brazil
+14264841,  Søren Dubois ,user030@example.com,,+91 56786 84335,2023-02-11,PRO,1921.78,FALSE,India
+17423956,  Aarav Verma ,user031@example.com,5462016849,,2023-05-12,TEAM,37.17,Y,Germany
+36109496,  Sneha Sharma ,user032@example.com,,+915455853043,2024-01-01,PRO,-194.40,TRUE,India
+63705590,  Vikram García ,user033@example.com,+91 53380 14126,,2025-04-16,FREE,1865.58,1,USA
+84512861,  Ananya Verma ,user034@example.com,,5982965724,2025-06-21,PRO,29.57,FALSE,France
+84199093,  Arjun O’Neil ,user035@example.com,58288-90931,,2022-03-05,FREE,497.79,yes,India
+50548848,  Meera Mishra ,user036@example.com,,5800837407,2022-05-24,FREE,3256.62,Y,Brazil
+33848843,  Ravi Verma ,user037@example.com,+91 54333 77617,,2025-11-01,TEAM,3821.13,1,Germany
+10398092,  Zoë Singh ,user038@example.com,,+915544992070,2024-09-21,TEAM,4898.74,Y,Germany
+90691947,  Sneha Iyer ,user039@example.com,5847771834,,2022-06-25,ENTERPRISE,-108.23,Y,India

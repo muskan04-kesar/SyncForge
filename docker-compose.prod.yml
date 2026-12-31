@@ -1,0 +1,221 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:-api.yourdomain.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      syncforge_internal:
+        ipv4_address: 172.28.0.2
+    mem_limit: ${CADDY_MEM_LIMIT:-128m}
+    cpus: 0.5
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.api
+    restart: unless-stopped
+    env_file:
+      - path: ${SYNCFORGE_BACKEND_ENV_FILE:-./backend/.env}
+        required: false
+    environment:
+      APP_ENV: production
+      HOME: /tmp
+      TMPDIR: /tmp
+      XDG_CACHE_HOME: /tmp/.cache
+      PYTHONPYCACHEPREFIX: /tmp/__pycache__
+      LLM_MODE: ${LLM_MODE:-gemini}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-changeme_set_real_redis_password}@redis:6379/0
+      REDIS_FAIL_CLOSED: ${REDIS_FAIL_CLOSED:-true}
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-syncforge-sandbox@sha256:d35cff2b012953b1a156d9f5a84e4149df3a8dbd69bbea0c28517ae1f01bce8b}
+      SANDBOX_REQUIRE_DIGEST: ${SANDBOX_REQUIRE_DIGEST:-true}
+      SANDBOX_RUNNER_URL: ${SANDBOX_RUNNER_URL:-http://sandbox-runner:8080}
+      SANDBOX_RUNNER_TOKEN: ${SANDBOX_RUNNER_TOKEN:-changeme_set_real_runner_token}
+      TEST_SANDBOX_ENABLED: ${TEST_SANDBOX_ENABLED:-false}
+      CONNECTOR_TOKEN_SECRET: ${CONNECTOR_TOKEN_SECRET:-}
+      CONNECTOR_TOKEN_TTL_SECONDS: ${CONNECTOR_TOKEN_TTL_SECONDS:-7200}
+      TEST_SANDBOX_RATE_LIMIT_MAX_REQUESTS: ${TEST_SANDBOX_RATE_LIMIT_MAX_REQUESTS:-5}
+      TEST_SANDBOX_RATE_LIMIT_WINDOW_SECONDS: ${TEST_SANDBOX_RATE_LIMIT_WINDOW_SECONDS:-60}
+      TEST_SANDBOX_MAX_CONCURRENCY: ${TEST_SANDBOX_MAX_CONCURRENCY:-2}
+      TEST_SANDBOX_MAX_CLIENT_CONCURRENCY: ${TEST_SANDBOX_MAX_CLIENT_CONCURRENCY:-1}
+      TEST_SANDBOX_MAX_BODY_BYTES: ${TEST_SANDBOX_MAX_BODY_BYTES:-65536}
+      TEST_SANDBOX_MAX_ROWS: ${TEST_SANDBOX_MAX_ROWS:-20}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-10}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+      FREE_DAILY_GENERATION_LIMIT: ${FREE_DAILY_GENERATION_LIMIT:-5}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://app.yourdomain.com}
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-172.28.0.2}
+      GENERATION_ENABLED: ${GENERATION_ENABLED:-true}
+      DAILY_SPEND_CAP_USD: ${DAILY_SPEND_CAP_USD:-5.00}
+    expose:
+      - "8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      sandbox-runner:
+        condition: service_healthy
+    networks:
+      - syncforge_internal
+      - syncforge_sandbox
+    mem_limit: ${API_MEM_LIMIT:-384m}
+    cpus: 1.0
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/opt/venv/bin/python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  sandbox-runner:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.runner
+    restart: unless-stopped
+    environment:
+      DOCKER_HOST: tcp://docker-socket-proxy:2375
+      HOME: /tmp
+      TMPDIR: /tmp
+      PYTHONPYCACHEPREFIX: /tmp/__pycache__
+      SANDBOX_RUNNER_TOKEN: ${SANDBOX_RUNNER_TOKEN:-changeme_set_real_runner_token}
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-syncforge-sandbox@sha256:d35cff2b012953b1a156d9f5a84e4149df3a8dbd69bbea0c28517ae1f01bce8b}
+      SANDBOX_REQUIRE_DIGEST: ${SANDBOX_REQUIRE_DIGEST:-true}
+      SANDBOX_RUNTIME: ${SANDBOX_RUNTIME:-}
+      SANDBOX_MOUNT_HELPERS: "false"
+      RUNNER_MAX_CONCURRENCY: ${RUNNER_MAX_CONCURRENCY:-2}
+      RUNNER_QUEUE_TIMEOUT_SECONDS: ${RUNNER_QUEUE_TIMEOUT_SECONDS:-0.0}
+      RUNNER_MAX_REQUEST_BYTES: ${RUNNER_MAX_REQUEST_BYTES:-1048576}
+      ORPHAN_REAPER_INTERVAL_SECONDS: ${ORPHAN_REAPER_INTERVAL_SECONDS:-60}
+      ORPHAN_MAX_AGE_SECONDS: ${ORPHAN_MAX_AGE_SECONDS:-30}
+    expose:
+      - "8080"
+    depends_on:
+      - docker-socket-proxy
+    networks:
+      - syncforge_sandbox
+      - syncforge_docker_proxy
+    mem_limit: ${RUNNER_MEM_LIMIT:-192m}
+    cpus: 1.0
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/opt/venv/bin/python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      LOG_LEVEL: warning
+      CONTAINERS: "1"
+      POST: "1"
+      ALLOW_START: "1"
+      ALLOW_STOP: "1"
+      PING: "1"
+      INFO: "1"
+      VERSION: "1"
+      EXEC: "0"
+      BUILD: "0"
+      COMMIT: "0"
+      IMAGES: "0"
+      NETWORKS: "0"
+      VOLUMES: "0"
+      SYSTEM: "0"
+      SWARM: "0"
+      SERVICES: "0"
+      TASKS: "0"
+      SECRETS: "0"
+      CONFIGS: "0"
+      NODES: "0"
+      PLUGINS: "0"
+      AUTH: "0"
+      ALLOW_RESTARTS: "0"
+    networks:
+      - syncforge_docker_proxy
+    mem_limit: ${SOCKET_PROXY_MEM_LIMIT:-64m}
+    cpus: 0.25
+    security_opt:
+      - no-new-privileges:true
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-changeme_set_real_redis_password}
+      REDIS_MAXMEMORY: ${REDIS_MAXMEMORY:-64mb}
+    command:
+      [
+        "/bin/sh",
+        "-c",
+        "exec redis-server --appendonly yes --maxmemory \"$${REDIS_MAXMEMORY}\" --maxmemory-policy noeviction --requirepass \"$$REDIS_PASSWORD\"",
+      ]
+    volumes:
+      - redis_data:/data
+    networks:
+      - syncforge_internal
+    mem_limit: ${REDIS_MEM_LIMIT:-96m}
+    cpus: 0.25
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+networks:
+  syncforge_internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          ip_range: 172.28.0.128/25
+  syncforge_sandbox:
+    driver: bridge
+    internal: true
+  syncforge_docker_proxy:
+    driver: bridge
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+  redis_data:

@@ -1,0 +1,423 @@
+# Multi-stage minimal non-root Python + Pydantic sandbox container.
+# Build from SyncForge/backend:
+#   docker build -f backend/sandbox_image/Dockerfile.sandbox -t syncforge-sandbox:latest backend
+
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir "pydantic==2.10.6" \
+    && /opt/venv/bin/pip uninstall -y pip setuptools wheel \
+    && rm -rf /opt/venv/bin/pip* /root/.cache
+
+
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONNOUSERSITE=1
+
+# Create unprivileged non-root execution identity (UID/GID 65532) with no shell.
+RUN groupadd -g 65532 sandbox \
+    && useradd -u 65532 -g 65532 -M -d /sandbox -s /usr/sbin/nologin sandbox \
+    && mkdir -p /app /sandbox \
+    && chown root:root /app /sandbox \
+    && chmod 0555 /app /sandbox
+
+COPY app/sandbox/sandbox_helpers.py /app/sandbox_helpers.py
+RUN chown root:root /app/sandbox_helpers.py && chmod 0444 /app/sandbox_helpers.py
+
+COPY --from=builder /opt/venv /opt/venv
+
+RUN <<'EOF' cat > /app/runner.py
+"""In-container zero-trust Python script runner (defense-in-depth Layer 3b)."""
+
+from __future__ import annotations
+
+import _strptime
+import builtins as _builtins
+import collections as _collections
+import csv as _csv
+import datetime as _datetime
+import decimal as _decimal
+import functools as _functools
+import importlib.util as _importlib_util
+import inspect as _inspect
+import io
+import itertools as _itertools
+import json
+import math as _math
+import re as _re
+import resource
+import sys
+import traceback as _traceback
+import types
+import typing as _typing
+import unicodedata as _unicodedata
+import uuid as _uuid
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
+
+# Pre-warm lazy stdlib internals BEFORE _restricted_import runs inside exec_globals.
+_datetime.datetime.strptime("2024-01-01", "%Y-%m-%d")
+_decimal.getcontext()
+_STRPTIME_PROXY = types.SimpleNamespace(_strptime_datetime=_strptime._strptime_datetime)
+
+MAX_STDIN_BYTES = 524_288  # 512 KiB
+MAX_STDOUT_LOG_CHARS = 8_192
+
+ALLOWED_MODULE_SYMBOLS: dict[str, frozenset[str]] = {
+    "collections": frozenset({"Counter", "OrderedDict", "defaultdict", "deque"}),
+    "csv": frozenset(
+        {
+            "DictReader",
+            "DictWriter",
+            "Error",
+            "QUOTE_ALL",
+            "QUOTE_MINIMAL",
+            "QUOTE_NONE",
+            "QUOTE_NONNUMERIC",
+            "Sniffer",
+            "reader",
+            "writer",
+        }
+    ),
+    "datetime": frozenset({"date", "datetime", "time", "timedelta", "timezone"}),
+    "decimal": frozenset(
+        {
+            "Decimal",
+            "InvalidOperation",
+            "ROUND_DOWN",
+            "ROUND_HALF_EVEN",
+            "ROUND_HALF_UP",
+            "ROUND_UP",
+            "getcontext",
+        }
+    ),
+    "functools": frozenset({"cmp_to_key", "partial", "reduce"}),
+    "itertools": frozenset(
+        {
+            "accumulate",
+            "chain",
+            "compress",
+            "dropwhile",
+            "filterfalse",
+            "groupby",
+            "islice",
+            "pairwise",
+            "starmap",
+            "takewhile",
+            "zip_longest",
+        }
+    ),
+    "json": frozenset({"JSONDecodeError", "dumps", "loads"}),
+    "math": frozenset({"ceil", "fabs", "floor", "isfinite", "isinf", "isnan", "sqrt", "trunc"}),
+    "re": frozenset(
+        {
+            "DOTALL",
+            "IGNORECASE",
+            "MULTILINE",
+            "compile",
+            "escape",
+            "findall",
+            "fullmatch",
+            "match",
+            "search",
+            "split",
+            "sub",
+        }
+    ),
+    "typing": frozenset({"Any", "Dict", "List", "Mapping", "Optional", "Sequence", "Tuple", "Union"}),
+    "unicodedata": frozenset({"category", "combining", "lookup", "name", "normalize"}),
+    "uuid": frozenset({"NAMESPACE_DNS", "NAMESPACE_URL", "UUID", "uuid4", "uuid5"}),
+}
+
+_REAL_MODULES = {
+    "collections": _collections,
+    "csv": _csv,
+    "datetime": _datetime,
+    "decimal": _decimal,
+    "functools": _functools,
+    "itertools": _itertools,
+    "json": json,
+    "math": _math,
+    "re": _re,
+    "typing": _typing,
+    "unicodedata": _unicodedata,
+    "uuid": _uuid,
+}
+
+_SANDBOX_HELPER_SYMBOLS: frozenset[str] = frozenset(
+    {
+        "coalesce",
+        "normalize_nulls",
+        "normalize_phone",
+        "normalize_text",
+        "parse_bool",
+        "parse_dates",
+        "parse_money",
+        "restore_id_padding",
+    }
+)
+
+
+def _build_module_proxies() -> dict[str, types.SimpleNamespace]:
+    proxies: dict[str, types.SimpleNamespace] = {}
+    for mod_name, allowed_attrs in ALLOWED_MODULE_SYMBOLS.items():
+        real_mod = _REAL_MODULES[mod_name]
+        exposed = {attr: getattr(real_mod, attr) for attr in allowed_attrs}
+        proxies[mod_name] = types.SimpleNamespace(**exposed)
+    return proxies
+
+
+_MODULE_PROXIES = _build_module_proxies()
+
+
+def _load_sandbox_helpers_proxy() -> types.SimpleNamespace:
+    spec = _importlib_util.spec_from_file_location("sandbox_helpers", "/app/sandbox_helpers.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Missing mounted /app/sandbox_helpers.py module.")
+    module = _importlib_util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    exposed = {name: getattr(module, name) for name in _SANDBOX_HELPER_SYMBOLS}
+    return types.SimpleNamespace(**exposed)
+
+
+_SANDBOX_HELPERS_PROXY: types.SimpleNamespace | None = None
+
+
+def _get_sandbox_helpers_proxy() -> types.SimpleNamespace:
+    global _SANDBOX_HELPERS_PROXY
+    if _SANDBOX_HELPERS_PROXY is None:
+        _SANDBOX_HELPERS_PROXY = _load_sandbox_helpers_proxy()
+    return _SANDBOX_HELPERS_PROXY
+
+
+def _restricted_import(
+    name: str,
+    globals: dict[str, Any] | None = None,
+    locals: dict[str, Any] | None = None,
+    fromlist: tuple[str, ...] | list[str] | None = (),
+    level: int = 0,
+) -> types.SimpleNamespace:
+    if level != 0:
+        raise ImportError("Relative imports are blocked in sandbox.")
+    if name == "_strptime" and not fromlist:
+        return _STRPTIME_PROXY
+    if name == "sandbox_helpers":
+        if fromlist:
+            for sym in fromlist:
+                if sym == "*" or sym.startswith("_") or sym not in _SANDBOX_HELPER_SYMBOLS:
+                    raise ImportError(f"Symbol '{sym}' from 'sandbox_helpers' is not allowlisted.")
+        return _get_sandbox_helpers_proxy()
+    if name not in _MODULE_PROXIES:
+        raise ImportError(f"Module '{name}' is not allowlisted in sandbox.")
+    if fromlist:
+        allowed = ALLOWED_MODULE_SYMBOLS[name]
+        for sym in fromlist:
+            if sym == "*" or sym.startswith("_") or sym not in allowed:
+                raise ImportError(f"Symbol '{sym}' from '{name}' is not allowlisted.")
+    return _MODULE_PROXIES[name]
+
+
+SAFE_BUILTINS: dict[str, Any] = {
+    "Exception": _builtins.Exception,
+    "False": False,
+    "IndexError": _builtins.IndexError,
+    "KeyError": _builtins.KeyError,
+    "None": None,
+    "True": True,
+    "TypeError": _builtins.TypeError,
+    "ValueError": _builtins.ValueError,
+    "__import__": _restricted_import,
+    "abs": _builtins.abs,
+    "all": _builtins.all,
+    "any": _builtins.any,
+    "bool": _builtins.bool,
+    "dict": _builtins.dict,
+    "enumerate": _builtins.enumerate,
+    "filter": _builtins.filter,
+    "float": _builtins.float,
+    "frozenset": _builtins.frozenset,
+    "int": _builtins.int,
+    "isinstance": _builtins.isinstance,
+    "len": _builtins.len,
+    "list": _builtins.list,
+    "map": _builtins.map,
+    "max": _builtins.max,
+    "min": _builtins.min,
+    "pow": _builtins.pow,
+    "print": _builtins.print,
+    "range": _builtins.range,
+    "reversed": _builtins.reversed,
+    "round": _builtins.round,
+    "set": _builtins.set,
+    "slice": _builtins.slice,
+    "sorted": _builtins.sorted,
+    "str": _builtins.str,
+    "sum": _builtins.sum,
+    "tuple": _builtins.tuple,
+    "zip": _builtins.zip,
+}
+
+
+class SandboxEnvelope(BaseModel):
+    """Pydantic-validated execution input envelope inside the container."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(min_length=1, max_length=32_768)
+    payload: dict[str, Any] | None = None
+    rows: list[dict[str, Any]] | None = None
+    entrypoint: str = Field(default="transform", min_length=1, max_length=64)
+
+
+class SandboxOutputEnvelope(BaseModel):
+    """Pydantic-validated execution output returned from the mapping script."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    success: Literal[True] = True
+    output: dict[str, JsonValue]
+    stdout_log: str = Field(default="", max_length=MAX_STDOUT_LOG_CHARS)
+
+
+def _apply_rlimits() -> None:
+    """Apply inner process resource limits clamped to container hard limits."""
+    limits = (
+        (resource.RLIMIT_CPU, 5),
+        (resource.RLIMIT_FSIZE, 1_048_576),
+        (resource.RLIMIT_CORE, 0),
+        (resource.RLIMIT_NOFILE, 64),
+    )
+    for res_id, desired in limits:
+        try:
+            _, hard = resource.getrlimit(res_id)
+            target = desired if hard == resource.RLIM_INFINITY else min(desired, hard)
+            resource.setrlimit(res_id, (target, target))
+        except (OSError, ValueError):
+            pass
+
+
+def main() -> int:
+    real_stdout = sys.stdout
+    real_stderr = sys.stderr
+
+    raw_bytes = sys.stdin.buffer.read(MAX_STDIN_BYTES + 1)
+    if len(raw_bytes) > MAX_STDIN_BYTES:
+        real_stdout.write(
+            json.dumps(
+                {
+                    "success": False,
+                    "error_type": "PayloadTooLarge",
+                    "error": "Sandbox stdin envelope exceeded maximum byte budget.",
+                }
+            )
+        )
+        return 0
+
+    try:
+        envelope = SandboxEnvelope.model_validate_json(raw_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, ValidationError) as exc:
+        real_stdout.write(
+            json.dumps(
+                {
+                    "success": False,
+                    "error_type": "InvalidEnvelope",
+                    "error": f"Invalid sandbox input envelope: {type(exc).__name__}",
+                }
+            )
+        )
+        return 0
+
+    _apply_rlimits()
+
+    captured_stdout = io.StringIO()
+    captured_stderr = io.StringIO()
+    helpers_proxy = _get_sandbox_helpers_proxy()
+    exec_globals: dict[str, Any] = {
+        "__builtins__": SAFE_BUILTINS,
+        "sandbox_helpers": helpers_proxy,
+        "Decimal": _decimal.Decimal,
+        "ROUND_HALF_UP": _decimal.ROUND_HALF_UP,
+        "getcontext": _decimal.getcontext,
+        "timedelta": _datetime.timedelta,
+        "timezone": _datetime.timezone,
+    }
+    for _helper_name in _SANDBOX_HELPER_SYMBOLS:
+        exec_globals[_helper_name] = getattr(helpers_proxy, _helper_name)
+
+    try:
+        sys.stdout = captured_stdout
+        sys.stderr = captured_stderr
+        compiled = compile(envelope.code, "<sandbox_script>", "exec")
+        exec(compiled, exec_globals, exec_globals)
+        fn = exec_globals.get(envelope.entrypoint)
+        if not callable(fn):
+            raise RuntimeError(f"Entrypoint '{envelope.entrypoint}' is not callable.")
+        if envelope.rows is not None:
+            input_data: Any = json.loads(json.dumps(envelope.rows, allow_nan=False))
+        elif envelope.payload is not None:
+            input_data = json.loads(json.dumps(envelope.payload, allow_nan=False))
+        else:
+            raise RuntimeError("Sandbox envelope must provide either 'payload' or 'rows'.")
+        sig_params = _inspect.signature(fn).parameters
+        if len(sig_params) >= 2:
+            result = fn(input_data, helpers_proxy)
+        else:
+            result = fn(input_data)
+        if type(result) is not dict:
+            raise TypeError(
+                f"Entrypoint '{envelope.entrypoint}' must return a dict, got {type(result).__name__}."
+            )
+        validated_output = SandboxOutputEnvelope.model_validate(
+            {
+                "success": True,
+                "output": result,
+                "stdout_log": captured_stdout.getvalue()[:MAX_STDOUT_LOG_CHARS],
+            }
+        )
+        response_json = json.dumps(validated_output.model_dump(), allow_nan=False)
+    except Exception as exc:
+        tb_frames = _traceback.extract_tb(exc.__traceback__)
+        script_frames = [frame for frame in tb_frames if frame.filename == "<sandbox_script>"]
+        err_line = int(script_frames[-1].lineno) if script_frames and script_frames[-1].lineno else None
+        code_lines = envelope.code.splitlines()
+        err_code_line = (
+            code_lines[err_line - 1].strip()[:200]
+            if err_line is not None and 1 <= err_line <= len(code_lines)
+            else None
+        )
+        response_json = json.dumps(
+            {
+                "success": False,
+                "error_type": type(exc).__name__,
+                "error": str(exc)[:500],
+                "error_line": err_line,
+                "error_code_line": err_code_line,
+                "stdout_log": captured_stdout.getvalue()[:MAX_STDOUT_LOG_CHARS],
+            },
+            allow_nan=False,
+        )
+    finally:
+        sys.stdout = real_stdout
+        sys.stderr = real_stderr
+
+    real_stdout.write(response_json)
+    real_stdout.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+EOF
+
+RUN chmod 0555 /app/runner.py && chown root:root /app/runner.py
+
+WORKDIR /sandbox
+USER 65532:65532
+
+ENTRYPOINT ["/opt/venv/bin/python", "-I", "-B", "/app/runner.py"]

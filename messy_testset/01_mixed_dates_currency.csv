@@ -1,0 +1,41 @@
+customer_id,name,email,phone,signup_date,plan,mrr,active,country
+43464098,Rohan Patel,user000@example.com,05018159083,18 Mar 2022,Free,USD 2073.55,1,Germany
+12175295,José Patel,user001@example.com,+91 50913 90996,12/04/2022,Pro,$44.22,Active,Germany
+38870701,Arjun Singh,user002@example.com,+915819482199,01/08/2025,Pro,1752.43,Active,India
+75748231,Aarav Núñez,user003@example.com,53786-57975,06/09/2023,Pro,"$3,964.83",Active,Germany
+10986394,Zoë Iyer,user004@example.com,05875749118,06/05/2024,Pro,"$3,769.59",Y,Brazil
+56599396,Aarav Dubois,user005@example.com,+91 51895 55979,23 Jul 2024,Free,USD 4203.85,1,USA
+63632402,Chloé Dubois,user006@example.com,+915104974650,03/08/2024,Team,$681.05,1,Brazil
+07912729,Ananya Iyer,user007@example.com,5236671276,2025-01-30,Team,USD 4431.47,yes,Brazil
+73849219,Vikram O’Neil,user008@example.com,5656321223,10/09/2025,Pro,USD -136.76,Y,France
+24473647,Vikram Iyer,user009@example.com,+915026859952,21/11/2024,Free,"$2,194.12",N,France
+52664206,Arjun Patel,user010@example.com,56176-03137,2022-11-29,Free,"$1,582.86",yes,India
+00031311,Zoë Singh,user011@example.com,+915815901396,"Nov 01, 2022",Team,USD 4809.40,Y,USA
+63639533,Priya Verma,user012@example.com,57777-41215,27/06/2023,Enterprise,USD 4145.58,1,France
+03099856,Ananya García,user013@example.com,05528084148,22/01/2024,Pro,USD 1664.87,0,France
+72687909,Ravi García,user014@example.com,55393-36338,06/10/2024,Team,USD 3632.56,TRUE,India
+37502922,Sneha Iyer,user015@example.com,+915395755131,10 Apr 2023,Enterprise,USD 831.30,yes,Brazil
+83760774,Zoë Sharma,user016@example.com,+91 57511 63726,26/07/2025,Team,USD 254.81,Inactive,Brazil
+62164356,Arjun O’Neil,user017@example.com,51222-02972,06/06/2025,Enterprise,USD 3245.97,0,Germany
+73639905,José Singh,user018@example.com,+915001826330,31 May 2023,Pro,USD 1335.98,Active,France
+43753545,Vikram García,user019@example.com,05620579868,25/09/2022,Pro,2544.68,TRUE,Brazil
+24576325,Zoë Sharma,user020@example.com,+915222791805,"Oct 29, 2025",Enterprise,USD 3911.84,0,France
+07626597,Ananya Gupta,user021@example.com,05401878017,29/10/2023,Pro,3431.90,Y,France
+71576360,Ravi Mishra,user022@example.com,5838483726,07/09/2022,Enterprise,2117.97,yes,Germany
+57490645,Priya Gupta,user023@example.com,+91 54125 24273,12 Jul 2022,Enterprise,USD 4439.59,Y,Germany
+21671608,Chloé Patel,user024@example.com,58656-35515,09/02/2022,Team,USD 2704.81,Y,India
+51585854,Neha García,user025@example.com,5948113114,11 Jul 2023,Free,"$4,549.51",N,USA
+17388653,Meera Patel,user026@example.com,5462889751,"Jul 26, 2023",Free,3992.14,1,Brazil
+09719256,Vikram Sharma,user027@example.com,+915141931417,24/01/2022,Team,2699.64,yes,USA
+83443626,Rohan Sharma,user028@example.com,+915831240234,11/07/2025,Team,2584.41,0,USA
+59819080,José Dubois,user029@example.com,05245040008,02/02/2025,Pro,USD 2496.07,Y,Brazil
+14264841,Søren Dubois,user030@example.com,5678684335,2023-02-11,Pro,"$1,921.78",Inactive,India
+17423956,Aarav Verma,user031@example.com,+91 54620 16849,12/05/2023,Team,$37.17,yes,Germany
+36109496,Sneha Sharma,user032@example.com,54558-53043,"Jan 01, 2024",Pro,($194.40),Y,India
+63705590,Vikram García,user033@example.com,53380-14126,2025-04-16,Free,"$1,865.58",TRUE,USA
+84512861,Ananya Verma,user034@example.com,5982965724,2025-06-21,Pro,USD 29.57,Inactive,France
+84199093,Arjun O’Neil,user035@example.com,+91 58288 90931,2022-03-05,Free,USD 497.79,Y,India
+50548848,Meera Mishra,user036@example.com,+915800837407,24 May 2022,Free,USD 3256.62,Active,Brazil
+33848843,Ravi Verma,user037@example.com,54333-77617,01/11/2025,Team,3821.13,Active,Germany
+10398092,Zoë Singh,user038@example.com,05544992070,21 Sep 2024,Team,"$4,898.74",TRUE,Germany
+90691947,Sneha Iyer,user039@example.com,58477-71834,25/06/2022,Enterprise,USD -108.23,1,India
