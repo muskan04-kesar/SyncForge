@@ -17,6 +17,7 @@ from app.agents.cache import VerifiedCodeCache
 from app.agents.graph import (
     ConnectorSynthesisPipeline,
     LLMConfigurationError,
+    LLMOutputInvalidError,
     SynthesisPipelineError,
 )
 from app.agents.state import ConnectorGenerateRequest, ConnectorGenerateResponse
@@ -794,6 +795,16 @@ def create_app(settings: Settings | None = None, *, redis_client: Any = None) ->
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail={"error_type": "SandboxUnavailableError", "message": str(exc)},
+            ) from exc
+        except LLMOutputInvalidError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail={
+                    "error_type": "LLMOutputInvalid",
+                    "failure_class": exc.failure_class,
+                    "attempts": exc.attempts,
+                    "message": str(exc),
+                },
             ) from exc
         except SynthesisPipelineError as exc:
             raise HTTPException(

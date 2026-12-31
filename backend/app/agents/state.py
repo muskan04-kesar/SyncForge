@@ -93,6 +93,60 @@ class SchemaMappingPlan(BaseModel):
         return stripped
 
 
+class CodeSynthesisPayload(BaseModel):
+    """Structured JSON output payload returned by code synthesis LLM calls."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    body: str = Field(min_length=1, max_length=32_768)
+
+
+# Lightweight JSON Schemas for Gemini constrained decoding without grammar-state explosion bounds.
+# Pydantic models above enforce all string lengths, array sizes, and numeric ranges post-parse.
+MAPPING_RESPONSE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "records_path": {"type": ["string", "null"]},
+        "mappings": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "target_field": {"type": "string"},
+                    "source_fields": {"type": "array", "items": {"type": "string"}},
+                    "transformation_rule": {"type": "string"},
+                    "confidence": {"type": "number"},
+                    "strategy": {
+                        "type": ["string", "null"],
+                        "enum": ["direct", "coalesce", "combine", "select", None],
+                    },
+                    "select_by": {"type": ["string", "null"]},
+                },
+                "required": [
+                    "target_field",
+                    "source_fields",
+                    "transformation_rule",
+                    "confidence",
+                    "strategy",
+                    "select_by",
+                ],
+            },
+        },
+        "unmapped_source_fields": {"type": "array", "items": {"type": "string"}},
+        "notes": {"type": "string"},
+    },
+    "required": ["records_path", "mappings", "unmapped_source_fields", "notes"],
+}
+
+CODE_SYNTHESIS_RESPONSE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "body": {"type": "string"},
+    },
+    "required": ["body"],
+}
+
+
 class FlagRecord(BaseModel):
     """Structured per-cell quality or parse flag emitted inside the sandbox (no raw values)."""
 
@@ -119,6 +173,7 @@ class DroppedRowRecord(BaseModel):
 
 
 VerificationStage = Literal[
+    "llm_output",
     "preflight",
     "ast_guard",
     "sandbox_timeout",
@@ -241,6 +296,7 @@ class ConnectorSynthesisState(TypedDict, total=False):
     verification_passed: bool
     verification_status: str
     fatal_infra_error: str | None
+    llm_output_error: str | None
     sanitization_error: dict[str, str] | None
     last_error_stage: str | None
     last_error: str | None

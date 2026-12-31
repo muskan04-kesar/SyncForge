@@ -10,6 +10,9 @@ import re
 from typing import Any
 
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
+from pydantic import ValidationError
+
+from app.agents.state import CodeSynthesisPayload, SchemaMappingPlan
 
 from app.ingestion.headers import (
     HeaderColumn,
@@ -217,7 +220,7 @@ SECURITY & TEMPLATE CONTRACT (ENFORCED BY PRE-FLIGHT + AST GATE + NON-ROOT DOCKE
    - If the target schema/description requests a summary `GRAND_TOTAL` row (e.g. `order_id == "GRAND_TOTAL"`), compute the sum strictly in `Decimal` and return it in optional `"summary_rows": [{"order_id": "GRAND_TOTAL", "line_total": str(grand_total)}]` (NEVER append it to `"rows"` so `len(output_rows) == len(records) - len(dropped_rows)`).
 10. Return a plain JSON-serializable dict at the end of the body: `return {"rows": output_rows, "flags": all_flags, "dropped_rows": dropped_rows}` (include `"summary_rows": summary_rows` only when requested). Every output row must include all required target fields, valid ISO `YYYY-MM-DD` dates, 2dp `Decimal` money strings, strict booleans (`True`/`False`), zero leftover null-token strings, and unique primary keys where declared.
 
-Return ONLY valid indented Python body statements for `def {entrypoint}(rows: list[dict], h) -> dict:`."""
+Return a JSON object `{"body": "<indented_python_body>"}` whose `"body"` string contains ONLY valid 4-space indented Python body statements for `def {entrypoint}(rows: list[dict], h) -> dict:`."""
 
 
 def get_sandbox_helpers_catalog() -> str:
@@ -919,19 +922,30 @@ def build_mapping_messages(
     source_schema: list[dict[str, Any]],
     target_schema: list[dict[str, Any]],
     structural_profile: dict[str, Any] | list[dict[str, Any]],
+    attempt: int = 1,
+    last_error_stage: str | None = None,
+    last_error: str | None = None,
 ) -> list[BaseMessage]:
     """Construct XML-delimited messages for the schema-mapping agent (zero raw customer values)."""
     clean_source_meta = strip_raw_source_samples(source_schema)
-    user_prompt = (
-        f"Map connector `{source_name}` -> `{target_name}`.\n\n"
-        f"<untrusted_source_schema>\n{serialize_untrusted_xml_data(clean_source_meta)}\n</untrusted_source_schema>\n\n"
-        f"<untrusted_target_schema>\n{serialize_untrusted_xml_data(target_schema)}\n</untrusted_target_schema>\n\n"
-        f"<untrusted_structural_profile>\n{serialize_untrusted_xml_data(structural_profile)}\n</untrusted_structural_profile>\n\n"
-        "Cover every required target field in `mappings` using exact paths (and all alias paths if polymorphic)."
-    )
+    parts = [
+        f"Map connector `{source_name}` -> `{target_name}`.",
+        f"<untrusted_source_schema>\n{serialize_untrusted_xml_data(clean_source_meta)}\n</untrusted_source_schema>",
+        f"<untrusted_target_schema>\n{serialize_untrusted_xml_data(target_schema)}\n</untrusted_target_schema>",
+        f"<untrusted_structural_profile>\n{serialize_untrusted_xml_data(structural_profile)}\n</untrusted_structural_profile>",
+        "Cover every required target field in `mappings` using exact paths (and all alias paths if polymorphic).",
+    ]
+    if attempt > 1 and last_error:
+        safe_stage = neutralize_untrusted_text(last_error_stage or "llm_output", max_length=64)
+        safe_error = neutralize_untrusted_text(last_error, max_length=1000)
+        parts.append(
+            f"<untrusted_mapping_error stage=\"{safe_stage}\">\n{safe_error}\n</untrusted_mapping_error>\n"
+            "Fix ONLY the structured validation errors listed above and return a valid JSON object "
+            "matching the exact SchemaMappingPlan contract."
+        )
     return [
         SystemMessage(content=MAPPING_SYSTEM_PROMPT),
-        HumanMessage(content=user_prompt),
+        HumanMessage(content="\n\n".join(parts)),
     ]
 
 
@@ -992,18 +1006,198 @@ def message_content_to_text(content: Any) -> str:
     return str(content or "")
 
 
+class LLMJSONParseError(ValueError):
+    """Structured zero-PII error raised when LLM output cannot be parsed as valid JSON."""
+
+    def __init__(
+        self,
+        *,
+        error_type: str,
+        path: str = "$",
+        line: int | None = None,
+        column: int | None = None,
+    ) -> None:
+        self.error_type = error_type
+        self.path = path
+        self.line = line
+        self.column = column
+        loc_suffix = f" at line {line}, column {column}" if line is not None and column is not None else ""
+        super().__init__(f"Invalid JSON at path={path} (error_type={error_type}{loc_suffix})")
+
+
+_CONTROL_CHAR_ESCAPES: dict[int, str] = {
+    0x08: "\\b",
+    0x09: "\\t",
+    0x0A: "\\n",
+    0x0C: "\\f",
+    0x0D: "\\r",
+}
+
+
+def sanitize_json_control_chars(raw_text: str) -> str:
+    """Escape unescaped control characters strictly inside JSON string literals without altering structure."""
+    out: list[str] = []
+    in_string = False
+    escaped = False
+
+    for ch in raw_text:
+        code = ord(ch)
+        if not in_string:
+            out.append(ch)
+            if ch == '"':
+                in_string = True
+            continue
+
+        if escaped:
+            escaped = False
+            if code < 0x20 or code == 0x7F:
+                out.append(_CONTROL_CHAR_ESCAPES.get(code, f"\\u{code:04x}"))
+            else:
+                out.append(ch)
+            continue
+
+        if ch == "\\":
+            escaped = True
+            out.append(ch)
+            continue
+
+        if ch == '"':
+            in_string = False
+            out.append(ch)
+            continue
+
+        if code < 0x20 or code == 0x7F:
+            out.append(_CONTROL_CHAR_ESCAPES.get(code, f"\\u{code:04x}"))
+        else:
+            out.append(ch)
+
+    return "".join(out)
+
+
 def extract_json_object(raw_text: str) -> str:
-    """Strip markdown fences and locate the JSON object returned by the mapping agent."""
+    """Strip markdown fences or surrounding prose and locate the primary JSON object."""
     text = raw_text.strip()
-    fence_match = re.search(r"```(?:json)?\s*(.*?)\s*```", text, flags=re.DOTALL | re.IGNORECASE)
+    fence_match = re.search(r"```(?:json)?[ \t]*\r?\n?(.*?)\r?\n?[ \t]*```", text, flags=re.DOTALL | re.IGNORECASE)
     if fence_match:
         text = fence_match.group(1).strip()
-    if not text.startswith("{"):
-        start = text.find("{")
+    else:
+        unclosed_fence = re.match(r"^```(?:json)?[ \t]*(?:\r?\n)?(.*)$", text, flags=re.DOTALL | re.IGNORECASE)
+        if unclosed_fence:
+            text = unclosed_fence.group(1).strip()
+
+    strict_decoder = json.JSONDecoder()
+    relaxed_decoder = json.JSONDecoder(strict=False)
+
+    idx = text.find("{")
+    while idx != -1:
+        snippet = text[idx:]
+        for candidate, decoder in (
+            (snippet, strict_decoder),
+            (sanitize_json_control_chars(snippet), relaxed_decoder),
+        ):
+            try:
+                obj, end_pos = decoder.raw_decode(candidate)
+                if isinstance(obj, dict):
+                    return candidate[:end_pos].strip()
+            except json.JSONDecodeError:
+                continue
+        idx = text.find("{", idx + 1)
+
+    start = text.find("{")
+    if start != -1:
         end = text.rfind("}")
-        if start != -1 and end > start:
-            text = text[start : end + 1]
+        if end > start:
+            return text[start : end + 1].strip()
+        return text[start:].strip()
     return text
+
+
+def parse_json_with_control_char_fallback(raw_text: str) -> dict[str, Any]:
+    """Parse a JSON object strictly first; on failure sanitize in-string control chars and retry with strict=False."""
+    candidate = extract_json_object(raw_text)
+    if not candidate or not candidate.lstrip().startswith("{"):
+        raise LLMJSONParseError(error_type="json_missing_object", path="$")
+
+    try:
+        parsed = json.loads(candidate)
+    except json.JSONDecodeError:
+        sanitized = sanitize_json_control_chars(candidate)
+        try:
+            parsed = json.loads(sanitized, strict=False)
+        except json.JSONDecodeError as exc:
+            raise LLMJSONParseError(
+                error_type="json_decode_error",
+                path="$",
+                line=exc.lineno,
+                column=exc.colno,
+            ) from exc
+
+    if not isinstance(parsed, dict):
+        raise LLMJSONParseError(error_type="json_not_object", path="$")
+    return parsed
+
+
+def format_structured_validation_error(
+    exc: Exception,
+    *,
+    unknown_target_indices: list[int] | None = None,
+) -> str:
+    """Format JSON/Pydantic validation errors strictly as zero-PII `(path, error_type)` summaries."""
+    if unknown_target_indices:
+        parts = [
+            f"path=mappings.{idx}.target_field error_type=unknown_target_field"
+            for idx in unknown_target_indices[:5]
+        ]
+        return "LLM output failed schema validation (failure_class=LLM_OUTPUT_INVALID): " + "; ".join(parts)
+
+    if isinstance(exc, LLMJSONParseError):
+        loc_info = (
+            f" line={exc.line} column={exc.column}"
+            if exc.line is not None and exc.column is not None
+            else ""
+        )
+        return (
+            f"LLM output failed JSON parsing (failure_class=LLM_OUTPUT_INVALID): "
+            f"path={exc.path} error_type={exc.error_type}{loc_info}"
+        )
+
+    if isinstance(exc, ValidationError):
+        items: list[str] = []
+        for err in exc.errors()[:5]:
+            loc_parts = [str(seg) for seg in err.get("loc", ())]
+            path = ".".join(loc_parts) if loc_parts else "$"
+            err_type = str(err.get("type") or "validation_error")
+            items.append(f"path={path} error_type={err_type}")
+        detail = "; ".join(items) if items else "path=$ error_type=validation_error"
+        return f"LLM output failed schema validation (failure_class=LLM_OUTPUT_INVALID): {detail}"
+
+    return (
+        "LLM output failed validation (failure_class=LLM_OUTPUT_INVALID): "
+        f"path=$ error_type={type(exc).__name__}"
+    )
+
+
+def parse_schema_mapping_plan(raw_text: str) -> SchemaMappingPlan:
+    """Extract, parse (with control-char fallback), and strictly validate a SchemaMappingPlan."""
+    parsed = parse_json_with_control_char_fallback(raw_text)
+    return SchemaMappingPlan.model_validate(parsed)
+
+
+def extract_synthesized_body(
+    raw_text: str,
+    *,
+    require_structured_json: bool = False,
+) -> str:
+    """Unwrap structured `{\"body\": \"...\"}` JSON cleanly or pass raw Python source for assembly."""
+    stripped = raw_text.lstrip()
+    looks_like_json = stripped.startswith("{") or bool(
+        re.search(r"\{\s*\"body\"\s*:|```json\b", raw_text, flags=re.IGNORECASE)
+    )
+    if require_structured_json or looks_like_json:
+        parsed = parse_json_with_control_char_fallback(raw_text)
+        payload = CodeSynthesisPayload.model_validate(parsed)
+        return payload.body
+    return raw_text
 
 
 def _extract_fence_preserving_indent(raw_text: str) -> str:

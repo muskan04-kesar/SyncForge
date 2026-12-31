@@ -8,18 +8,24 @@ import time
 from typing import Any, Literal
 
 from langgraph.graph import END, START, StateGraph
+from pydantic import ValidationError
 
 from app.agents.cache import VerifiedCodeCache, compute_pipeline_fingerprint
 from app.agents.prompts import (
+    LLMJSONParseError,
     assemble_template_code,
     build_code_synthesis_messages,
     build_mapping_messages,
-    extract_json_object,
     extract_structural_profile,
+    extract_synthesized_body,
+    format_structured_validation_error,
     message_content_to_text,
+    parse_schema_mapping_plan,
     strip_raw_source_samples,
 )
 from app.agents.state import (
+    CODE_SYNTHESIS_RESPONSE_SCHEMA,
+    MAPPING_RESPONSE_SCHEMA,
     ConnectorGenerateRequest,
     ConnectorGenerateResponse,
     ConnectorSynthesisState,
@@ -58,6 +64,7 @@ from app.security.llm_gateway import (
     extract_token_usage,
     format_safe_sandbox_error,
     invoke_llm_gateway,
+    llm_supports_structured_output,
 )
 from app.security.preflight import PreflightError, run_compile_preflight, run_pyflakes_preflight
 from app.security.sanitizer import (
@@ -77,6 +84,28 @@ class LLMConfigurationError(RuntimeError):
 
 class SynthesisPipelineError(RuntimeError):
     """Raised when the upstream LLM fails to produce a valid structured plan."""
+
+
+class LLMOutputInvalidError(SynthesisPipelineError):
+    """Raised when LLM structured JSON output remains invalid after exhausting retries."""
+
+    failure_class = "LLM_OUTPUT_INVALID"
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        attempts: int = 0,
+        attempt_history: list[VerificationAttemptRecord] | None = None,
+        token_usage: dict[str, int] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.attempts = int(attempts)
+        self.attempt_history = list(attempt_history or [])
+        self.token_usage = dict(
+            token_usage
+            or {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+        )
 
 
 class ConnectorSynthesisPipeline:
@@ -180,8 +209,24 @@ class ConnectorSynthesisPipeline:
                 "end": END,
             },
         )
-        builder.add_edge("map_schema", "synthesize_code")
-        builder.add_edge("synthesize_code", "verify_and_heal")
+        builder.add_conditional_edges(
+            "map_schema",
+            self._route_after_map,
+            {
+                "retry_map": "map_schema",
+                "synthesize_code": "synthesize_code",
+                "end": END,
+            },
+        )
+        builder.add_conditional_edges(
+            "synthesize_code",
+            self._route_after_synthesis,
+            {
+                "retry_synth": "synthesize_code",
+                "verify_and_heal": "verify_and_heal",
+                "end": END,
+            },
+        )
         builder.add_conditional_edges(
             "verify_and_heal",
             self._route_after_verify,
@@ -198,6 +243,34 @@ class ConnectorSynthesisPipeline:
         if state.get("cache_hit") and state.get("generated_code"):
             return "verify_cached"
         return "map_schema"
+
+    @staticmethod
+    def _route_after_map(
+        state: ConnectorSynthesisState,
+    ) -> Literal["retry_map", "synthesize_code", "end"]:
+        if state.get("mapping_plan"):
+            return "synthesize_code"
+        if state.get("llm_output_error"):
+            return "end"
+        attempt = int(state.get("attempt", 0))
+        max_attempts = min(3, max(1, int(state.get("max_attempts", 3))))
+        if attempt < max_attempts:
+            return "retry_map"
+        return "end"
+
+    @staticmethod
+    def _route_after_synthesis(
+        state: ConnectorSynthesisState,
+    ) -> Literal["retry_synth", "verify_and_heal", "end"]:
+        if state.get("generated_code"):
+            return "verify_and_heal"
+        if state.get("llm_output_error"):
+            return "end"
+        attempt = int(state.get("attempt", 0))
+        max_attempts = min(3, max(1, int(state.get("max_attempts", 3))))
+        if attempt < max_attempts:
+            return "retry_synth"
+        return "end"
 
     @staticmethod
     def _route_after_verify(state: ConnectorSynthesisState) -> Literal["heal", "end"]:
@@ -345,6 +418,7 @@ class ConnectorSynthesisPipeline:
             "verification_passed": False,
             "verification_status": "failed",
             "fatal_infra_error": None,
+            "llm_output_error": None,
         }
         if cached_entry is not None:
             base_state["mapping_plan"] = json.loads(json.dumps(cached_entry.mapping_plan))
@@ -359,6 +433,8 @@ class ConnectorSynthesisPipeline:
         messages: list[Any],
         canary_index: ValueCanaryIndex,
         header_names: list[str],
+        response_schema: dict[str, Any] | None = None,
+        enforce_lowest_temperature: bool = False,
     ) -> tuple[Any, dict[str, int]]:
         """Enforce global spend cap, per-request/per-run token caps, and record LLM cost."""
         self._spend_guard.assert_within_budget()
@@ -387,6 +463,8 @@ class ConnectorSynthesisPipeline:
             header_names=header_names,
             max_tokens_per_request=self.settings.max_tokens_per_request,
             on_response=_on_response,
+            response_schema=response_schema,
+            enforce_lowest_temperature=enforce_lowest_temperature,
         )
         updated_tokens = self._accumulate_tokens(state.get("token_usage"), raw_reply)
         if updated_tokens["total_tokens"] > self.settings.max_tokens_per_run:
@@ -400,12 +478,17 @@ class ConnectorSynthesisPipeline:
     def _map_schema_node(self, state: ConnectorSynthesisState) -> dict[str, Any]:
         """Generate a validated SchemaMappingPlan from sanitized metadata (no raw values)."""
         llm = self._get_llm()
+        current_attempt = int(state.get("attempt", 0))
+        max_attempts = min(3, max(1, int(state.get("max_attempts", 3))))
         messages = build_mapping_messages(
             source_name=state["source_name"],
             target_name=state["target_name"],
             source_schema=state["source_schema_metadata"],
             target_schema=state["target_schema"],
             structural_profile=state["structural_profile"],
+            attempt=current_attempt + 1,
+            last_error_stage=state.get("last_error_stage"),
+            last_error=state.get("last_error"),
         )
         canary_index, header_names = self._build_state_canary(state)
         raw_reply, updated_tokens = self._invoke_with_budget_and_tokens(
@@ -414,31 +497,66 @@ class ConnectorSynthesisPipeline:
             messages=messages,
             canary_index=canary_index,
             header_names=header_names,
+            response_schema=MAPPING_RESPONSE_SCHEMA,
+            enforce_lowest_temperature=True,
         )
         reply_text = message_content_to_text(getattr(raw_reply, "content", raw_reply))
-        json_text = extract_json_object(reply_text)
+        history = list(state.get("attempt_history", []))
+
+        def _record_map_invalid(err_summary: str) -> dict[str, Any]:
+            next_attempt = current_attempt + 1
+            history.append(
+                VerificationAttemptRecord(
+                    attempt=next_attempt,
+                    stage="llm_output",
+                    passed=False,
+                    failure_class="LLM_OUTPUT_INVALID",
+                    error_summary=err_summary,
+                ).model_dump()
+            )
+            exhausted = next_attempt >= max_attempts
+            return {
+                "attempt": next_attempt,
+                "mapping_plan": None,
+                "last_error_stage": "llm_output",
+                "last_error": err_summary,
+                "llm_output_error": err_summary if exhausted else None,
+                "attempt_history": history,
+                "token_usage": updated_tokens,
+            }
 
         try:
-            plan = SchemaMappingPlan.model_validate_json(json_text)
-        except Exception as exc:
-            raise SynthesisPipelineError(f"Schema-mapper LLM returned invalid plan JSON: {exc}") from exc
+            plan = parse_schema_mapping_plan(reply_text)
+        except (LLMJSONParseError, ValidationError, ValueError) as exc:
+            return _record_map_invalid(format_structured_validation_error(exc))
 
         allowed_targets = {f["name"] for f in state["target_schema"]}
-        for mapping in plan.mappings:
-            if mapping.target_field not in allowed_targets:
-                raise SynthesisPipelineError(
-                    f"Schema-mapper referenced unknown target field '{mapping.target_field}'."
+        unknown_indices = [
+            idx
+            for idx, mapping in enumerate(plan.mappings)
+            if mapping.target_field not in allowed_targets
+        ]
+        if unknown_indices:
+            return _record_map_invalid(
+                format_structured_validation_error(
+                    ValueError("Unknown target field"),
+                    unknown_target_indices=unknown_indices,
                 )
+            )
 
         return {
             "mapping_plan": plan.model_dump(),
+            "last_error_stage": None,
+            "last_error": None,
+            "llm_output_error": None,
             "token_usage": updated_tokens,
         }
 
     def _synthesize_code_node(self, state: ConnectorSynthesisState) -> dict[str, Any]:
         """Synthesize or repair the Python transformation function (no raw sample values)."""
         llm = self._get_llm()
-        attempt = state.get("attempt", 0) + 1
+        attempt = int(state.get("attempt", 0)) + 1
+        max_attempts = min(3, max(1, int(state.get("max_attempts", 3))))
         messages = build_code_synthesis_messages(
             entrypoint=state["entrypoint"],
             mapping_plan=state.get("mapping_plan") or {},
@@ -457,14 +575,51 @@ class ConnectorSynthesisPipeline:
             messages=messages,
             canary_index=canary_index,
             header_names=header_names,
+            response_schema=CODE_SYNTHESIS_RESPONSE_SCHEMA,
+            enforce_lowest_temperature=True,
         )
         reply_text = message_content_to_text(getattr(raw_reply, "content", raw_reply))
-        code, used_template = assemble_template_code(reply_text, entrypoint=state["entrypoint"])
+        history = list(state.get("attempt_history", []))
+        require_structured = llm_supports_structured_output(llm)
+
+        try:
+            body_or_code = extract_synthesized_body(
+                reply_text,
+                require_structured_json=require_structured,
+            )
+        except (LLMJSONParseError, ValidationError, ValueError) as exc:
+            err_summary = format_structured_validation_error(exc)
+            history.append(
+                VerificationAttemptRecord(
+                    attempt=attempt,
+                    stage="llm_output",
+                    passed=False,
+                    failure_class="LLM_OUTPUT_INVALID",
+                    error_summary=err_summary,
+                ).model_dump()
+            )
+            exhausted = attempt >= max_attempts
+            return {
+                "attempt": attempt,
+                "generated_code": "",
+                "used_template_mode": False,
+                "cache_hit": False,
+                "last_error_stage": "llm_output",
+                "last_error": err_summary,
+                "llm_output_error": err_summary if exhausted else None,
+                "attempt_history": history,
+                "token_usage": updated_tokens,
+            }
+
+        code, used_template = assemble_template_code(body_or_code, entrypoint=state["entrypoint"])
         return {
             "attempt": attempt,
             "generated_code": code,
             "used_template_mode": used_template,
             "cache_hit": False,
+            "last_error_stage": None,
+            "last_error": None,
+            "llm_output_error": None,
             "token_usage": updated_tokens,
         }
 
@@ -1025,6 +1180,8 @@ class ConnectorSynthesisPipeline:
             VerificationAttemptRecord.model_validate(item)
             for item in final_state.get("attempt_history", [])
         ]
+        attempts_count = int(final_state.get("attempt", 0))
+        llm_out_err = final_state.get("llm_output_error")
         flags = [
             FlagRecord.model_validate(item)
             for item in final_state.get("flags", [])
@@ -1091,6 +1248,17 @@ class ConnectorSynthesisPipeline:
                 "latency_ms": elapsed_ms,
             },
         )
+
+        if llm_out_err:
+            raise LLMOutputInvalidError(
+                (
+                    f"AI model returned invalid structured output after {attempts_count} attempt(s). "
+                    "Please retry your connector synthesis request."
+                ),
+                attempts=attempts_count,
+                attempt_history=history,
+                token_usage=metrics.tokens.model_dump(),
+            )
 
         schema_fingerprint = str(final_state.get("code_fingerprint") or "") or None
         generated_code_out = final_state.get("generated_code", "")

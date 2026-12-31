@@ -3,6 +3,7 @@
 from app.agents.graph import (
     ConnectorSynthesisPipeline,
     LLMConfigurationError,
+    LLMOutputInvalidError,
     SynthesisPipelineError,
 )
 from app.agents.state import (
@@ -23,6 +24,7 @@ __all__ = [
     "ConnectorSynthesisState",
     "FieldMappingDecision",
     "LLMConfigurationError",
+    "LLMOutputInvalidError",
     "SchemaMappingPlan",
     "SourceFieldSpec",
     "SynthesisPipelineError",

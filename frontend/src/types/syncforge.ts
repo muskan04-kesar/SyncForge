@@ -53,6 +53,7 @@ export interface SchemaMappingPlan {
 }
 
 export type VerificationStage =
+  | "llm_output"
   | "preflight"
   | "ast_guard"
   | "sandbox_timeout"

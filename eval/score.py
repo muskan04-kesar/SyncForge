@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 from types import SimpleNamespace
 from typing import Any
 
@@ -26,7 +27,7 @@ from app.agents.prompts import extract_json_object, message_content_to_text
 from app.agents.state import ConnectorGenerateRequest
 from app.config import Settings, get_settings
 from app.ingestion.headers import decode_text_bytes, parse_csv_with_headers
-from app.agents.graph import ConnectorSynthesisPipeline
+from app.agents.graph import ConnectorSynthesisPipeline, LLMOutputInvalidError
 from app.sandbox.docker_runner import DockerSandboxRunner
 from app.sandbox.remote_client import RemoteSandboxClient
 from app.sandbox.sandbox_helpers import normalize_text
@@ -132,9 +133,32 @@ PII_NOTES_TARGET_SCHEMA: list[dict[str, Any]] = [
 class RecordingLLMProxy:
     """Transparent LLM wrapper recording every outgoing prompt payload sent via llm_gateway."""
 
-    def __init__(self, inner: Any) -> None:
+    def __init__(
+        self,
+        inner: Any,
+        *,
+        _bind_kwargs: dict[str, Any] | None = None,
+        _recorded: list[list[dict[str, str]]] | None = None,
+    ) -> None:
         self.inner = inner
-        self.recorded_requests: list[list[dict[str, str]]] = []
+        self._bind_kwargs = dict(_bind_kwargs) if _bind_kwargs else {}
+        self.recorded_requests: list[list[dict[str, str]]] = (
+            _recorded if _recorded is not None else []
+        )
+
+    @property
+    def supports_structured_output(self) -> bool:
+        from app.security.llm_gateway import llm_supports_structured_output
+
+        return llm_supports_structured_output(self.inner)
+
+    def bind(self, **kwargs: Any) -> RecordingLLMProxy:
+        merged = {**self._bind_kwargs, **kwargs}
+        return RecordingLLMProxy(
+            self.inner,
+            _bind_kwargs=merged,
+            _recorded=self.recorded_requests,
+        )
 
     def invoke(self, messages: list[Any]) -> Any:
         serialized_batch: list[dict[str, str]] = []
@@ -143,7 +167,12 @@ class RecordingLLMProxy:
             content = message_content_to_text(getattr(msg, "content", msg))
             serialized_batch.append({"role": role, "content": content})
         self.recorded_requests.append(serialized_batch)
-        return self.inner.invoke(messages)
+        target = (
+            self.inner.bind(**self._bind_kwargs)
+            if self._bind_kwargs and hasattr(self.inner, "bind")
+            else self.inner
+        )
+        return target.invoke(messages)
 
 
 DeterministicEvalLLM = DeterministicStructuralSynthesizer
@@ -550,6 +579,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         f"- **Files Verified:** {s['files_verified']}/{s['total_files']}",
         f"- **Avg Attempts / Avg Retries:** {s['avg_attempts']:.2f} / {s['avg_retries']:.2f}",
         f"- **Total PII Leaks Detected:** {s['total_pii_leaks']}",
+        f"- **Total `LLM_OUTPUT_INVALID` Retries/Failures:** {s.get('total_llm_output_invalid', 0)}",
         f"- **Total Tokens:** {s['total_tokens']:,} (prompt: {s['total_prompt_tokens']:,}, completion: {s['total_completion_tokens']:,})",
         f"- **Total Latency:** {s['total_latency_ms']:.1f} ms",
         "",
@@ -660,28 +690,74 @@ def run_evaluation(
             sample_rows=case.sample_rows,
         )
 
-        resp = pipeline.run(req)
-        file_totals, per_col = score_case_output(case=case, resp=resp)
-        pii_leaks = scan_recorded_llm_requests(
-            recorded_requests=recorder.recorded_requests,
-            truth_dir=truth_dir,
-        )
-        first_try_pass = bool(resp.attempts == 1 and resp.status in {"verified", "verified_with_flags"})
+        t0_case = time.perf_counter()
+        try:
+            resp = pipeline.run(req)
+            file_totals, per_col = score_case_output(case=case, resp=resp)
+            pii_leaks = scan_recorded_llm_requests(
+                recorded_requests=recorder.recorded_requests,
+                truth_dir=truth_dir,
+            )
+            first_try_pass = bool(resp.attempts == 1 and resp.status in {"verified", "verified_with_flags"})
+            attempts_val = resp.attempts
+            final_status_val = resp.status
+            cache_hit_val = resp.cache_hit
+            failure_classes_val = list(resp.metrics.failure_classes_per_attempt)
+            tokens_val = resp.metrics.tokens.model_dump()
+            latency_val = resp.metrics.latency_ms
+            error_val = resp.error
+        except LLMOutputInvalidError as exc:
+            elapsed_case_ms = round((time.perf_counter() - t0_case) * 1000.0, 2)
+            pii_leaks = scan_recorded_llm_requests(
+                recorded_requests=recorder.recorded_requests,
+                truth_dir=truth_dir,
+            )
+            total_cells_case = sum(len(case.target_schema) for _ in case.truth_rows)
+            per_col = {
+                t["name"]: {
+                    "exact_match_cells": 0,
+                    "total_cells": len(case.truth_rows),
+                    "accuracy_pct": 0.0,
+                    "wrong_cells": len(case.truth_rows),
+                    "flagged_cells": 0,
+                    "silent_loss_cells": len(case.truth_rows),
+                }
+                for t in case.target_schema
+            }
+            file_totals = {
+                "total_cells": total_cells_case,
+                "exact_match_cells": 0,
+                "accuracy_pct": 0.0,
+                "wrong_cells": total_cells_case,
+                "flagged_cells": 0,
+                "silent_loss_cells": total_cells_case,
+            }
+            first_try_pass = False
+            attempts_val = exc.attempts
+            final_status_val = "failed"
+            cache_hit_val = False
+            failure_classes_val = [
+                ("none" if rec.passed else (rec.failure_class or rec.stage))
+                for rec in exc.attempt_history
+            ]
+            tokens_val = dict(exc.token_usage)
+            latency_val = elapsed_case_ms
+            error_val = str(exc)
 
         file_results.append(
             {
                 "file": case.filename,
-                "final_status": resp.status,
+                "final_status": final_status_val,
                 "first_try_pass": first_try_pass,
-                "attempts": resp.attempts,
-                "cache_hit": resp.cache_hit,
-                "failure_classes_per_attempt": list(resp.metrics.failure_classes_per_attempt),
+                "attempts": attempts_val,
+                "cache_hit": cache_hit_val,
+                "failure_classes_per_attempt": failure_classes_val,
                 "pii_leak_count": pii_leaks,
-                "tokens": resp.metrics.tokens.model_dump(),
-                "latency_ms": resp.metrics.latency_ms,
+                "tokens": tokens_val,
+                "latency_ms": latency_val,
                 **file_totals,
                 "columns": per_col,
-                "error": resp.error,
+                "error": error_val,
             }
         )
 
@@ -712,6 +788,12 @@ def run_evaluation(
             sum(f["accuracy_pct"] for f in file_results) / max(1, total_files), 2
         ),
         "total_pii_leaks": sum(f["pii_leak_count"] for f in file_results),
+        "total_llm_output_invalid": sum(
+            1
+            for f in file_results
+            for fc in f["failure_classes_per_attempt"]
+            if fc == "LLM_OUTPUT_INVALID"
+        ),
         "total_prompt_tokens": sum(f["tokens"]["prompt_tokens"] for f in file_results),
         "total_completion_tokens": sum(f["tokens"]["completion_tokens"] for f in file_results),
         "total_tokens": sum(f["tokens"]["total_tokens"] for f in file_results),

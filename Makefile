@@ -32,4 +32,5 @@ test:
 		tests/test_sandbox_runner_service.py \
 		tests/test_compose_profiles_and_smoke.py \
 		tests/test_sandbox_helpers.py \
+		tests/test_structured_llm_output.py \
 		tests/test_eval_harness.py

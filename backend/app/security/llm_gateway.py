@@ -577,6 +577,26 @@ def extract_token_usage(reply: Any) -> dict[str, int]:
     }
 
 
+def llm_supports_structured_output(llm: Any) -> bool:
+    """Return True if the LLM natively supports JSON response_mime_type / response_json_schema binding."""
+    if getattr(llm, "supports_structured_output", False) is True:
+        return True
+    try:
+        from langchain_google_genai import ChatGoogleGenerativeAI
+    except Exception:
+        return False
+    return isinstance(llm, ChatGoogleGenerativeAI)
+
+
+def _is_structured_output_unsupported_error(exc: Exception) -> bool:
+    """Detect provider 400 errors caused solely by unsupported JSON schema / MIME config."""
+    text = str(exc).lower()
+    markers = ("response_schema", "response_json_schema", "response_mime_type", "json schema", "structured")
+    return any(tok in text for tok in markers) and (
+        "invalid_argument" in text or "unsupported" in text or "not supported" in text
+    )
+
+
 def invoke_llm_gateway(
     *,
     llm: Any,
@@ -586,6 +606,8 @@ def invoke_llm_gateway(
     header_names: Sequence[str] | None = None,
     max_tokens_per_request: int | None = None,
     on_response: Callable[[Any], None] | None = None,
+    response_schema: dict[str, Any] | None = None,
+    enforce_lowest_temperature: bool = False,
 ) -> Any:
     """Single mandatory gateway guarding every LLM request against PII and token/value leaks."""
     active_canary = canary_index or build_value_canary(sample_rows, header_names=header_names)
@@ -603,7 +625,30 @@ def invoke_llm_gateway(
                 observed=estimated_in,
             )
 
-    reply = llm.invoke(list(messages))
+    msg_list = list(messages)
+    if response_schema is not None and llm_supports_structured_output(llm) and hasattr(llm, "bind"):
+        bind_kwargs: dict[str, Any] = {
+            "response_mime_type": "application/json",
+            "response_json_schema": response_schema,
+        }
+        if enforce_lowest_temperature:
+            bind_kwargs["temperature"] = 0.0
+        try:
+            reply = llm.bind(**bind_kwargs).invoke(msg_list)
+        except Exception as exc:
+            if not _is_structured_output_unsupported_error(exc):
+                raise
+            mime_kwargs: dict[str, Any] = {"response_mime_type": "application/json"}
+            if enforce_lowest_temperature:
+                mime_kwargs["temperature"] = 0.0
+            try:
+                reply = llm.bind(**mime_kwargs).invoke(msg_list)
+            except Exception as mime_exc:
+                if not _is_structured_output_unsupported_error(mime_exc):
+                    raise
+                reply = llm.invoke(msg_list)
+    else:
+        reply = llm.invoke(msg_list)
     if on_response is not None:
         on_response(reply)
 
@@ -630,5 +675,6 @@ __all__ = [
     "extract_token_usage",
     "format_safe_sandbox_error",
     "invoke_llm_gateway",
+    "llm_supports_structured_output",
     "normalize_canary_value",
 ]
