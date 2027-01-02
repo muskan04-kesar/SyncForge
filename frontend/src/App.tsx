@@ -1,10 +1,10 @@
-import { Code2, GitCompareArrows, Layers, Table } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { GeneratedCodeCard } from "./components/GeneratedCodeCard";
 import { Header, type AppRoute } from "./components/Header";
 import { LandingPage } from "./components/LandingPage";
+import { LegalPage } from "./components/LegalPages";
 import { MappingPlanTable } from "./components/MappingPlanTable";
-import { SandboxDiffPanel } from "./components/SandboxDiffPanel";
+import { SandboxDiffPanel, type DiffViewMode } from "./components/SandboxDiffPanel";
 import { SchemaEditorPanel, type EditorTab } from "./components/SchemaEditorPanel";
 import { SegmentedTabs, type SegmentedTabItem } from "./components/ui/SegmentedTabs";
 import { ONBOARDING_PRESETS } from "./data/presets";
@@ -22,10 +22,10 @@ import type {
 type WorkspaceFocus = "all" | "diff" | "mapping" | "code";
 
 const WORKSPACE_FOCUS_TABS: readonly SegmentedTabItem<WorkspaceFocus>[] = [
-  { id: "all", label: "Full Workbench", icon: <Layers className="h-3.5 w-3.5" /> },
-  { id: "diff", label: "Sandbox Diff", icon: <GitCompareArrows className="h-3.5 w-3.5" /> },
-  { id: "mapping", label: "Mapping Plan", icon: <Table className="h-3.5 w-3.5" /> },
-  { id: "code", label: "Python Code", icon: <Code2 className="h-3.5 w-3.5" /> },
+  { id: "all", label: "All results" },
+  { id: "diff", label: "Diff" },
+  { id: "mapping", label: "Mapping" },
+  { id: "code", label: "Code" },
 ];
 
 function prettyJson(value: unknown): string {
@@ -33,7 +33,12 @@ function prettyJson(value: unknown): string {
 }
 
 function normalizePath(pathname: string): AppRoute {
-  return pathname.startsWith("/workbench") ? "/workbench" : "/";
+  if (pathname.startsWith("/workbench")) return "/workbench";
+  if (pathname === "/privacy") return "/privacy";
+  if (pathname === "/terms") return "/terms";
+  if (pathname === "/security") return "/security";
+  if (pathname === "/data-retention") return "/data-retention";
+  return "/";
 }
 
 function parseJsonArray<T>(raw: string, label: string): { data: T[] | null; error?: string } {
@@ -76,17 +81,12 @@ export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthLoading, setHealthLoading] = useState(true);
   const [healthError, setHealthError] = useState<string | null>(null);
-  const [healthLatencyMs, setHealthLatencyMs] = useState<number | null>(null);
 
   const [isRunning, setIsRunning] = useState(false);
-  const [result, setResult] = useState<ConnectorGenerateResponse | null>(
-    () => initialPreset.initialResponse ?? null
-  );
-  const [isPresetPreview, setIsPresetPreview] = useState<boolean>(() =>
-    Boolean(initialPreset.initialResponse)
-  );
+  const [result, setResult] = useState<ConnectorGenerateResponse | null>(null);
   const [apiError, setApiError] = useState<SyncForgeApiError | null>(null);
   const [workspaceFocus, setWorkspaceFocus] = useState<WorkspaceFocus>("all");
+  const [diffViewMode, setDiffViewMode] = useState<DiffViewMode>("json");
   const [runHistory, setRunHistory] = useState<RunHistoryEntry[]>([]);
 
   useEffect(() => {
@@ -99,7 +99,10 @@ export default function App() {
 
   const navigate = useCallback((route: AppRoute, sectionId?: string) => {
     const targetUrl = sectionId ? `${route}#${sectionId}` : route;
-    if (window.location.pathname !== route || window.location.hash !== (sectionId ? `#${sectionId}` : "")) {
+    if (
+      window.location.pathname !== route ||
+      window.location.hash !== (sectionId ? `#${sectionId}` : "")
+    ) {
       window.history.pushState({}, "", targetUrl);
     }
     setActiveRoute(route);
@@ -118,16 +121,13 @@ export default function App() {
 
   const refreshHealth = useCallback(async (signal?: AbortSignal) => {
     setHealthLoading(true);
-    const start = performance.now();
     try {
       const data = await fetchHealth(signal);
       setHealth(data);
       setHealthError(null);
-      setHealthLatencyMs(Math.max(1, Math.round(performance.now() - start)));
     } catch (err) {
       if (signal?.aborted) return;
       setHealth(null);
-      setHealthLatencyMs(null);
       setHealthError(
         err instanceof Error ? err.message : "Unable to reach SyncForge API"
       );
@@ -145,15 +145,15 @@ export default function App() {
   }, [refreshHealth]);
 
   const parsedSource = useMemo(
-    () => parseJsonArray<SourceFieldSpec>(sourceSchemaText, "Source Schema"),
+    () => parseJsonArray<SourceFieldSpec>(sourceSchemaText, "Source schema"),
     [sourceSchemaText]
   );
   const parsedTarget = useMemo(
-    () => parseJsonArray<TargetFieldSpec>(targetSchemaText, "Target Schema"),
+    () => parseJsonArray<TargetFieldSpec>(targetSchemaText, "Target schema"),
     [targetSchemaText]
   );
   const parsedSamples = useMemo(
-    () => parseJsonArray<Record<string, unknown>>(sampleRowsText, "Sample Rows"),
+    () => parseJsonArray<Record<string, unknown>>(sampleRowsText, "Sample rows"),
     [sampleRowsText]
   );
 
@@ -177,9 +177,9 @@ export default function App() {
     setSourceSchemaText(prettyJson(preset.request.source_schema));
     setTargetSchemaText(prettyJson(preset.request.target_schema));
     setSampleRowsText(prettyJson(preset.request.sample_rows));
-    setResult(preset.initialResponse ?? null);
-    setIsPresetPreview(Boolean(preset.initialResponse));
+    setResult(null);
     setApiError(null);
+    setWorkspaceFocus("all");
   };
 
   const handleRestoreRun = (entry: RunHistoryEntry) => {
@@ -191,7 +191,6 @@ export default function App() {
     setTargetSchemaText(prettyJson(entry.request.target_schema));
     setSampleRowsText(prettyJson(entry.request.sample_rows));
     setResult(entry.response);
-    setIsPresetPreview(false);
     setApiError(null);
     navigate("/workbench");
   };
@@ -217,7 +216,6 @@ export default function App() {
     setSourceSchemaText(prettyJson(parsed.sourceSchema));
     setSampleRowsText(prettyJson(parsed.sampleRows));
     setResult(null);
-    setIsPresetPreview(false);
     setApiError(null);
   };
 
@@ -252,11 +250,11 @@ export default function App() {
     };
 
     setIsRunning(true);
+    setResult(null);
     setApiError(null);
     try {
       const response = await generateConnector(requestPayload);
       setResult(response);
-      setIsPresetPreview(false);
       const entry: RunHistoryEntry = {
         id: `${Date.now()}`,
         timestamp: new Date().toLocaleTimeString([], {
@@ -296,7 +294,6 @@ export default function App() {
     tenantId,
   ]);
 
-  // Keyboard shortcut: Ctrl+Enter / Cmd+Enter runs synthesis while in Workbench
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (
@@ -318,51 +315,51 @@ export default function App() {
   };
 
   const testSandboxEnabled = Boolean(health?.test_sandbox_enabled);
+  const showResultsToolbar = Boolean(result);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#F6F7F5] text-[#17191C]">
       <Header
         activeRoute={activeRoute}
-        health={health}
-        healthLoading={healthLoading}
-        healthError={healthError}
-        healthLatencyMs={healthLatencyMs}
         runHistory={runHistory}
         onNavigate={navigate}
-        onRefreshHealth={() => void refreshHealth()}
         onRestoreRun={handleRestoreRun}
       />
 
-      {activeRoute === "/" ? (
+      {activeRoute === "/" && (
         <LandingPage
           onNavigate={navigate}
           onTryDemoInWorkbench={handleTryDemoInWorkbench}
         />
-      ) : (
-        <div className="bg-workbench-canvas min-h-[calc(100vh-4rem)] pb-12">
-          {/* Compact Workbench Subheader */}
-          <div className="border-b border-slate-200 bg-white/90 backdrop-blur-sm">
-            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      )}
+
+      {(activeRoute === "/privacy" ||
+        activeRoute === "/terms" ||
+        activeRoute === "/security" ||
+        activeRoute === "/data-retention") && (
+        <LegalPage route={activeRoute} onNavigate={navigate} />
+      )}
+
+      {activeRoute === "/workbench" && (
+        <div className="min-h-[calc(100vh-3.5rem)] pb-12">
+          <div className="border-b border-[rgba(23,25,28,0.14)] bg-white">
+            <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
               <div>
-                <h1 className="text-base font-semibold tracking-tight text-slate-900">
-                  Connector Synthesis Workbench
+                <h1 className="font-sans text-base font-semibold text-[#17191C]">
+                  Connector workbench
                 </h1>
-                <p className="text-xs text-slate-500">
-                  Drop a CSV/JSON export or edit schemas, synthesize via Zero-PII LangGraph,
-                  and verify inside non-root Docker.
+                <p className="text-xs text-[rgba(23,25,28,0.68)]">
+                  Configure source and target schemas, inspect prompt metadata, and verify Python code inside Docker.
                 </p>
               </div>
-              <div className="flex items-center gap-2 font-mono text-[11px] text-slate-600">
-                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">
-                  {sourceName} &rarr; {targetName}
-                </span>
+              <div className="font-mono text-xs text-[rgba(23,25,28,0.72)]">
+                {sourceName} -&gt; {targetName}
               </div>
             </div>
           </div>
 
-          <main className="mx-auto grid max-w-[1440px] grid-cols-1 gap-5 px-4 pt-5 sm:px-6 lg:grid-cols-12 lg:px-8">
-            {/* Left Studio: Visual / JSON Schema & Sample Editor */}
-            <div className="lg:sticky lg:top-20 lg:col-span-5 lg:self-start">
+          <main className="mx-auto grid max-w-[1360px] grid-cols-1 gap-5 px-4 pt-5 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div className="min-w-0 lg:sticky lg:top-20 lg:col-span-5 lg:self-start">
               <SchemaEditorPanel
                 presets={ONBOARDING_PRESETS}
                 activePresetId={activePresetId}
@@ -387,22 +384,22 @@ export default function App() {
               />
             </div>
 
-            {/* Right Workbench: Focus Switcher + Diff, Mapping Plan & Code */}
-            <div className="flex flex-col gap-4 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-2xs">
-                <SegmentedTabs
-                  items={WORKSPACE_FOCUS_TABS}
-                  value={workspaceFocus}
-                  onChange={setWorkspaceFocus}
-                  tone="light"
-                  accent="slate"
-                  ariaLabel="Workbench panel focus"
-                />
-
-                <div className="font-mono text-[11px] text-slate-500">
-                  {entrypoint || "transform"}(payload)
+            <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
+              {showResultsToolbar && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[rgba(23,25,28,0.18)] bg-white px-3 py-2">
+                  <SegmentedTabs
+                    items={WORKSPACE_FOCUS_TABS}
+                    value={workspaceFocus}
+                    onChange={setWorkspaceFocus}
+                    tone="light"
+                    accent="slate"
+                    ariaLabel="Workbench result views"
+                  />
+                  <span className="font-mono text-xs text-[rgba(23,25,28,0.65)]">
+                    {entrypoint || "transform"}(rows, h)
+                  </span>
                 </div>
-              </div>
+              )}
 
               {(workspaceFocus === "all" || workspaceFocus === "diff") && (
                 <SandboxDiffPanel
@@ -410,29 +407,34 @@ export default function App() {
                   result={result}
                   apiError={apiError}
                   isRunning={isRunning}
-                  isPresetPreview={isPresetPreview}
                   testSandboxEnabled={testSandboxEnabled}
+                  viewMode={diffViewMode}
+                  onChangeViewMode={setDiffViewMode}
+                  health={health}
+                  healthLoading={healthLoading}
+                  healthError={healthError}
+                  onRefreshHealth={() => void refreshHealth()}
                 />
               )}
 
-              {(workspaceFocus === "all" || workspaceFocus === "mapping") && (
+              {result && (workspaceFocus === "all" || workspaceFocus === "mapping") && (
                 <MappingPlanTable
-                  plan={result?.mapping_plan ?? null}
+                  plan={result.mapping_plan}
                   targetSchema={parsedTarget.data ?? []}
                 />
               )}
 
-              {(workspaceFocus === "all" || workspaceFocus === "code") && (
+              {result && (workspaceFocus === "all" || workspaceFocus === "code") && (
                 <GeneratedCodeCard
-                  code={result?.generated_code ?? ""}
-                  connectorToken={result?.connector_token ?? null}
+                  code={result.generated_code}
+                  connectorToken={result.connector_token ?? null}
                   entrypoint={entrypoint}
                   samplePayload={parsedSamples.data?.[0] ?? null}
                   verified={
-                    result?.status === "verified" ||
-                    result?.status === "verified_with_flags"
+                    result.status === "verified" ||
+                    result.status === "verified_with_flags"
                   }
-                  isPresetPreview={isPresetPreview}
+                  hasFlags={(result.flags?.length ?? 0) > 0}
                   testSandboxEnabled={testSandboxEnabled}
                 />
               )}

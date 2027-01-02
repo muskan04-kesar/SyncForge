@@ -13,6 +13,9 @@ export interface ParsedDataFile {
 }
 
 const RESERVED_IDENTIFIERS = new Set([
+  "__proto__",
+  "constructor",
+  "prototype",
   "and",
   "as",
   "assert",

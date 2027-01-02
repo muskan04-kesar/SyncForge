@@ -1,15 +1,7 @@
-import {
-  Check,
-  Copy,
-  Download,
-  FileCode2,
-  FlaskConical,
-  Loader2,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
+import { Check, Copy, Download, FlaskConical, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SyncForgeApiError, runTestSandbox } from "../lib/api";
+import { SYNCFORGE_FACTS } from "../lib/facts";
 import { renderPythonLineTokens } from "../lib/pythonSyntax";
 import type { SandboxTestResponse } from "../types/syncforge";
 
@@ -19,7 +11,7 @@ interface GeneratedCodeCardProps {
   entrypoint: string;
   samplePayload: Record<string, unknown> | null;
   verified: boolean;
-  isPresetPreview?: boolean;
+  hasFlags?: boolean;
   testSandboxEnabled?: boolean;
 }
 
@@ -29,9 +21,10 @@ export function GeneratedCodeCard({
   entrypoint,
   samplePayload,
   verified,
-  isPresetPreview = false,
+  hasFlags = false,
   testSandboxEnabled = false,
 }: GeneratedCodeCardProps) {
+  const facts = SYNCFORGE_FACTS;
   const [copied, setCopied] = useState(false);
   const [probeMode, setProbeMode] = useState(false);
   const [editableCode, setEditableCode] = useState(code);
@@ -50,6 +43,10 @@ export function GeneratedCodeCard({
       setProbeMode(false);
     }
   }, [testSandboxEnabled, probeMode]);
+
+  if (!code) {
+    return null;
+  }
 
   const handleCopy = async () => {
     const activeCode = probeMode ? editableCode : code;
@@ -127,180 +124,149 @@ export function GeneratedCodeCard({
     void runProbe(attack);
   };
 
-  const lines = code ? code.split("\n") : [];
+  const lines = code.split("\n");
 
   return (
-    <section className="flex flex-col gap-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="flex min-w-0 flex-col gap-3 rounded-[2px] border border-[rgba(23,25,28,0.18)] bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-50 text-emerald-600">
-            <FileCode2 className="h-4 w-4" />
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              Verified Python Transformer
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-mono text-sm font-semibold text-[#17191C]">
+              connector.py
             </h2>
-            <p className="text-xs text-slate-500">
-              Pure stdlib &middot; AST-verified &middot;{" "}
-              {!code
-                ? "Awaiting synthesis"
-                : isPresetPreview
-                  ? "Pre-verified preset preview (ready to run in Docker)"
+            <span
+              className={`rounded-[2px] border px-1.5 py-0.5 text-[11px] font-medium ${
+                verified && !hasFlags
+                  ? "border-[#166534] bg-[#F0FDF4] text-[#166534]"
                   : verified
-                    ? "Verified in ephemeral Docker sandbox"
-                    : "Synthesized · verification incomplete"}
-            </p>
+                    ? "border-[#9A3412] bg-[#FFFBEB] text-[#9A3412]"
+                    : "border-[#9A3412] bg-[#FFFBEB] text-[#9A3412]"
+              }`}
+            >
+              {verified ? (hasFlags ? "Verified with flags" : "Verified") : "Unverified"}
+            </span>
           </div>
+          <p className="mt-0.5 text-xs text-[rgba(23,25,28,0.68)]">
+            AST checked across {facts.stdlib_module_count} stdlib modules and {facts.sandbox_helper_count} column helpers
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {testSandboxEnabled && code && connectorToken && !isPresetPreview && (
+        <div className="flex flex-wrap items-center gap-2">
+          {testSandboxEnabled && connectorToken && (
             <button
               type="button"
               onClick={() => setProbeMode((prev) => !prev)}
-              className={`sf-btn inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
+              className={`sf-btn inline-flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1.5 text-xs font-medium ${
                 probeMode
-                  ? "border-sky-300 bg-sky-50 text-sky-800"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                  ? "border-[#17191C] bg-[#17191C] text-white"
+                  : "border-[rgba(23,25,28,0.2)] bg-white text-[#17191C] hover:border-[rgba(23,25,28,0.4)]"
               }`}
             >
-              <FlaskConical className="h-3.5 w-3.5" />
-              {probeMode ? "Read-Only View" : "Verify Signature & Probe"}
+              <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{probeMode ? "Read-only code" : "Test tampering"}</span>
             </button>
           )}
 
           <button
             type="button"
-            disabled={!code}
             onClick={() => void handleCopy()}
-            className="sf-btn inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="sf-btn inline-flex items-center gap-1.5 rounded-[6px] border border-[rgba(23,25,28,0.2)] bg-white px-2.5 py-1.5 text-xs font-medium text-[#17191C] hover:border-[rgba(23,25,28,0.4)]"
           >
             {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-                <span className="text-emerald-700">Copied</span>
-              </>
+              <Check className="h-3.5 w-3.5 text-[#166534]" aria-hidden="true" />
             ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Copy</span>
-              </>
+              <Copy className="h-3.5 w-3.5 text-[rgba(23,25,28,0.68)]" aria-hidden="true" />
             )}
+            <span key={copied ? "copied" : "copy"} className="sf-copy-swap">
+              {copied ? "Copied" : "Copy code"}
+            </span>
           </button>
 
           <button
             type="button"
-            disabled={!code}
             onClick={handleDownload}
-            className="sf-btn inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 shadow-sm hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+            className="sf-btn inline-flex items-center gap-1.5 rounded-[6px] bg-[#17191C] px-3 py-1.5 text-xs font-medium text-white hover:bg-black"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Download connector.py</span>
           </button>
         </div>
       </div>
 
-      {!code ? (
-        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
-          Synthesized{" "}
-          <code className="font-mono text-slate-800">
-            def {entrypoint || "transform"}(payload: dict) -&gt; dict:
-          </code>{" "}
-          will appear here with syntax highlighting and live AST probing.
-        </div>
-      ) : testSandboxEnabled && probeMode ? (
+      {testSandboxEnabled && probeMode ? (
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={probeRunning}
                 onClick={() => void runProbe(editableCode)}
-                className="sf-btn inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="sf-btn inline-flex items-center gap-1.5 rounded-[6px] bg-[#17191C] px-3 py-1.5 text-xs font-medium text-white hover:bg-black disabled:opacity-50"
               >
-                {probeRunning ? (
-                  <>
-                    <Loader2 className="sf-spin-fast h-3.5 w-3.5" />
-                    Testing...
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-                    Test in /test-sandbox
-                  </>
-                )}
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{probeRunning ? "Running sandbox..." : "Run /test-sandbox"}</span>
               </button>
 
               <button
                 type="button"
                 disabled={probeRunning}
                 onClick={injectSecurityAttackProbe}
-                className="sf-btn inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-medium text-rose-700 hover:bg-rose-100"
+                className="sf-btn inline-flex items-center gap-1.5 rounded-[6px] border border-[#9A3412] bg-[#FFFBEB] px-2.5 py-1.5 text-xs font-medium text-[#9A3412]"
               >
-                <ShieldAlert className="h-3 w-3" />
-                Verify 403 Blocks Tampered Code
+                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Verify 403 rejects tampered code</span>
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => setEditableCode(code)}
-              className="sf-btn text-xs font-medium text-slate-500 hover:text-slate-800"
+              className="sf-btn text-xs font-medium text-[rgba(23,25,28,0.72)] hover:text-[#17191C] hover:underline"
             >
-              Restore Verified Code
+              Restore verified code
             </button>
           </div>
 
           <textarea
             value={editableCode}
             onChange={(e) => setEditableCode(e.target.value)}
-            rows={14}
+            rows={11}
             spellCheck={false}
-            className="w-full rounded-xl border border-slate-800 bg-[#090d16] p-3.5 font-mono text-xs leading-relaxed text-slate-100 focus:border-emerald-500 focus:outline-none"
+            aria-label="Editable Python code probe"
+            className="w-full rounded-[2px] border border-[rgba(23,25,28,0.22)] bg-[#F6F7F5] p-3 font-mono text-xs leading-6 text-[#17191C] focus:border-[#17191C] focus:bg-white focus:outline-none"
           />
 
-          {probeError && (
-            <div className="sf-enter-subtle rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
-              <div className="font-semibold text-rose-800">
-                Blocked · HTTP {probeError.status} · {probeError.errorType}
-                {probeError.detail?.rule ? ` (${probeError.detail.rule})` : ""}
+          {probeResult && (
+            <div className="rounded-[2px] border border-[#166534] bg-[#F0FDF4] p-3 font-mono text-xs text-[#166534]">
+              <div className="font-sans font-semibold">
+                Signed token verified (AST nodes: {probeResult.ast_node_count})
               </div>
-              <div className="mt-1 font-mono text-[11px] text-rose-700">
-                {probeError.message}
-              </div>
+              <pre className="mt-1.5 overflow-x-auto text-[#17191C]">
+                {JSON.stringify(probeResult.execution.output, null, 2)}
+              </pre>
             </div>
           )}
 
-          {probeResult && (
-            <div className="sf-enter-subtle rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950">
-              <div className="font-semibold text-emerald-800">
-                AST Verified ({probeResult.ast_node_count} nodes) &middot;{" "}
-                {probeResult.execution.duration_ms.toFixed(0)} ms &middot;{" "}
-                {probeResult.execution.container_id}
+          {probeError && (
+            <div className="rounded-[2px] border border-[#9A3412] bg-[#FFFBEB] p-3 text-xs text-[#9A3412]">
+              <div className="font-semibold">
+                Blocked (HTTP {probeError.status}: {probeError.errorType})
               </div>
-              <pre className="mt-2 overflow-auto rounded-lg bg-[#090d16] p-3 font-mono text-[11px] text-emerald-300">
-                {JSON.stringify(
-                  probeResult.execution.success
-                    ? probeResult.execution.output
-                    : probeResult.execution.error,
-                  null,
-                  2
-                )}
-              </pre>
+              <p className="mt-1 font-mono text-[11px]">{probeError.message}</p>
             </div>
           )}
         </div>
       ) : (
-        <div className="max-h-96 overflow-auto rounded-xl border border-slate-800 bg-[#090d16] p-4 shadow-inner">
-          <pre className="font-mono text-xs leading-relaxed">
+        <div className="w-full overflow-x-auto rounded-[2px] border border-[rgba(23,25,28,0.14)] bg-[#F6F7F5]/65 p-3 font-mono text-xs leading-6 tabular-nums">
+          <pre className="m-0">
             <code>
-              {lines.map((line, idx) => (
-                <div key={idx} className="table-row hover:bg-white/[0.03]">
-                  <span className="table-cell select-none pr-4 text-right tabular-nums text-slate-600">
-                    {idx + 1}
+              {lines.map((line, index) => (
+                <div key={index} className="flex">
+                  <span className="mr-4 w-7 shrink-0 select-none text-right text-[rgba(23,25,28,0.45)]">
+                    {index + 1}
                   </span>
-                  <span className="table-cell whitespace-pre">
-                    {renderPythonLineTokens(line)}
+                  <span className="whitespace-pre">
+                    {renderPythonLineTokens(line, "light")}
                   </span>
                 </div>
               ))}

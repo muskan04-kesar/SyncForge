@@ -52,6 +52,17 @@ export interface SchemaMappingPlan {
   notes: string;
 }
 
+export interface FlagRecord {
+  row_index: number;
+  column: string;
+  reason_code: string;
+}
+
+export interface DroppedRowRecord {
+  row_index: number;
+  reason_code: string;
+}
+
 export type VerificationStage =
   | "llm_output"
   | "preflight"
@@ -106,6 +117,8 @@ export interface ConnectorGenerateResponse {
   generated_code: string;
   sample_outputs: Record<string, unknown>[];
   summary_rows?: Record<string, unknown>[];
+  flags?: FlagRecord[];
+  dropped_rows?: DroppedRowRecord[];
   flagged_fraction?: Record<string, number>;
   attempt_history: VerificationAttemptRecord[];
   schema_fingerprint?: string | null;
@@ -161,7 +174,6 @@ export interface SyncForgeErrorDetail {
   retry_after_seconds?: number;
   daily_limit?: number;
   remaining?: number;
-  upgrade_url?: string;
 }
 
 export interface OnboardingPreset {
@@ -170,7 +182,6 @@ export interface OnboardingPreset {
   label: string;
   subtitle: string;
   request: ConnectorGenerateRequest;
-  initialResponse?: ConnectorGenerateResponse;
 }
 
 export interface StructuralProfileField {

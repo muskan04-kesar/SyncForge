@@ -9,8 +9,9 @@ from functools import partial
 from typing import Any
 
 import anyio
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.agents.cache import VerifiedCodeCache
@@ -214,12 +215,12 @@ def get_sandbox_runner(
                 if settings.sandbox_runner_token is not None
                 else ""
             )
-            if not token:
+            if not settings.has_valid_runner_token() or not token:
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                     detail={
                         "error_type": "SandboxUnavailableError",
-                        "message": "SANDBOX_RUNNER_TOKEN is missing while SANDBOX_RUNNER_URL is configured.",
+                        "message": "SANDBOX_RUNNER_TOKEN is missing or placeholder while SANDBOX_RUNNER_URL is configured.",
                     },
                 )
             runner = RemoteSandboxClient(
@@ -480,17 +481,101 @@ def get_synthesis_pipeline(
     return pipeline
 
 
+MAX_GENERATE_BODY_BYTES = 1_048_576  # 1 MiB cap aligned with reverse-proxy request limits
+
+
+class _GenerateBodyLimitMiddleware:
+    """Enforce hard streaming byte cap on /api/v1/connectors/generate before JSON buffering."""
+
+    def __init__(self, inner_app: Any, *, max_bytes: int = MAX_GENERATE_BODY_BYTES) -> None:
+        self.inner_app = inner_app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] != "http" or scope.get("path") != "/api/v1/connectors/generate":
+            await self.inner_app(scope, receive, send)
+            return
+
+        for hdr_name, hdr_val in scope.get("headers", []):
+            if hdr_name.lower() == b"content-length":
+                try:
+                    if int(hdr_val.decode("latin1").strip()) > self.max_bytes:
+                        resp = JSONResponse(
+                            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                            content={
+                                "detail": {
+                                    "error_type": "PayloadTooLarge",
+                                    "message": f"Request body exceeds maximum size of {self.max_bytes} bytes.",
+                                }
+                            },
+                        )
+                        await resp(scope, receive, send)
+                        return
+                except ValueError:
+                    resp = JSONResponse(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        content={
+                            "detail": {
+                                "error_type": "InvalidContentLength",
+                                "message": "Invalid Content-Length header.",
+                            }
+                        },
+                    )
+                    await resp(scope, receive, send)
+                    return
+
+        received_bytes = 0
+
+        async def _bounded_receive() -> Any:
+            nonlocal received_bytes
+            message = await receive()
+            if message["type"] == "http.request":
+                received_bytes += len(message.get("body", b""))
+                if received_bytes > self.max_bytes:
+                    raise HTTPException(
+                        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                        detail={
+                            "error_type": "PayloadTooLarge",
+                            "message": f"Request body exceeds maximum size of {self.max_bytes} bytes.",
+                        },
+                    )
+            return message
+
+        try:
+            await self.inner_app(scope, _bounded_receive, send)
+        except HTTPException as exc:
+            if exc.status_code == status.HTTP_413_REQUEST_ENTITY_TOO_LARGE:
+                resp = JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+                await resp(scope, receive, send)
+                return
+            raise
+
+
 def create_app(settings: Settings | None = None, *, redis_client: Any = None) -> FastAPI:
     """Build and configure a FastAPI instance with Redis backing and dynamic CORS_ORIGINS."""
     active_settings = settings or get_settings()
+    is_prod = active_settings.app_env in ("production", "prod")
     fastapi_app = FastAPI(
         title="SyncForge Zero-Trust Sandbox & Synthesis API",
         version="0.3.0",
         description="Zero-trust Docker sandbox, autonomous LangGraph synthesis, and usage controls.",
+        docs_url=None if is_prod else "/docs",
+        redoc_url=None if is_prod else "/redoc",
+        openapi_url=None if is_prod else "/openapi.json",
     )
     fastapi_app.state.settings = active_settings
     if redis_client is not None:
         fastapi_app.state.redis_client = redis_client
+
+    fastapi_app.add_middleware(_GenerateBodyLimitMiddleware, max_bytes=MAX_GENERATE_BODY_BYTES)
+
+    @fastapi_app.middleware("http")
+    async def _security_headers_middleware(request: Request, call_next: Any) -> Response:
+        response: Response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Cache-Control", "no-store")
+        return response
 
     fastapi_app.add_middleware(
         CORSMiddleware,

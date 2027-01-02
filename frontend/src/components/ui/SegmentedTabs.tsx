@@ -25,9 +25,9 @@ interface SegmentedTabsProps<T extends string> {
 }
 
 /**
- * Hardware-accelerated segmented control using Emil Kowalski's duplicated active-layer
- * `clip-path: inset(...)` technique for crisp single-surface color transitions.
- * Skips animation immediately on keyboard-triggered changes.
+ * Hardware-accelerated segmented control using the duplicated active-layer
+ * `clip-path: inset(...)` technique with matching font weights so labels
+ * never shift width or create artificial scrollbars.
  */
 export function SegmentedTabs<T extends string>({
   items,
@@ -39,7 +39,7 @@ export function SegmentedTabs<T extends string>({
 }: SegmentedTabsProps<T>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [clipInset, setClipInset] = useState<string>("inset(0 100% 0 0 round 7px)");
+  const [clipInset, setClipInset] = useState<string>("inset(0 100% 0 0 round 4px)");
   const [instant, setInstant] = useState(true);
 
   const measureClip = useCallback(
@@ -54,8 +54,11 @@ export function SegmentedTabs<T extends string>({
       const left = activeBtn.offsetLeft;
       const right = Math.max(0, totalW - (left + activeBtn.offsetWidth));
 
-      setInstant(skipAnim);
-      setClipInset(`inset(2px ${right}px 2px ${left}px round 7px)`);
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      setInstant(skipAnim || reduced);
+      setClipInset(`inset(2px ${right}px 2px ${left}px round 4px)`);
     },
     [value]
   );
@@ -96,32 +99,28 @@ export function SegmentedTabs<T extends string>({
 
   const trackCls =
     tone === "dark"
-      ? "border-slate-800 bg-slate-900/90"
-      : "border-slate-200 bg-slate-100/90";
+      ? "border-[rgba(255,255,255,0.18)] bg-[#17191C]"
+      : "border-[rgba(23,25,28,0.18)] bg-[#F6F7F5]";
 
   const baseTextCls =
     tone === "dark"
-      ? "text-slate-400 hover:text-slate-200"
-      : "text-slate-600 hover:text-slate-900";
+      ? "text-white/70 hover:text-white"
+      : "text-[rgba(23,25,28,0.72)] hover:text-[#17191C]";
 
   const overlayBgCls =
-    accent === "emerald"
-      ? "bg-emerald-500 text-slate-950"
-      : tone === "dark"
-        ? "bg-slate-800 text-white"
-        : "bg-white text-slate-900 shadow-xs";
+    accent === "emerald" || tone === "dark"
+      ? "bg-[#17191C] text-white"
+      : "bg-white text-[#17191C]";
 
   const countBaseCls =
     tone === "dark"
-      ? "bg-slate-800/80 text-slate-400"
-      : "bg-slate-200/80 text-slate-600";
+      ? "text-white/60"
+      : "text-[rgba(23,25,28,0.58)]";
 
   const countActiveCls =
-    accent === "emerald"
-      ? "bg-slate-950/15 text-slate-950"
-      : tone === "dark"
-        ? "bg-slate-700 text-slate-100"
-        : "bg-slate-100 text-slate-800";
+    accent === "emerald" || tone === "dark"
+      ? "text-white/80"
+      : "text-[rgba(23,25,28,0.75)]";
 
   return (
     <div
@@ -129,9 +128,8 @@ export function SegmentedTabs<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
-      className={`relative inline-flex max-w-full items-center overflow-x-auto rounded-[9px] border p-0.5 select-none ${trackCls}`}
+      className={`relative inline-flex max-w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[6px] border p-0.5 select-none ${trackCls}`}
     >
-      {/* Interactive Base Track */}
       {items.map((item) => {
         const isActive = item.id === value;
         return (
@@ -148,50 +146,46 @@ export function SegmentedTabs<T extends string>({
               setInstant(false);
               onChange(item.id);
             }}
-            className={`sf-btn relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-emerald-500 ${baseTextCls}`}
+            className={`sf-btn relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-[#17191C] ${baseTextCls}`}
           >
             {item.icon}
             <span>{item.label}</span>
             {typeof item.count === "number" && (
-              <span
-                className={`rounded px-1 py-0.2 font-mono text-[10px] tabular-nums ${countBaseCls}`}
-              >
-                {item.count}
+              <span className={`font-mono text-[11px] tabular-nums ${countBaseCls}`}>
+                ({item.count})
               </span>
             )}
             {item.hasDot && (
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden="true" />
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[#9A3412]"
+                aria-hidden="true"
+              />
             )}
           </button>
         );
       })}
 
-      {/* Clipped Duplicated Active Layer for Seamless Color Mask Transition */}
       <div
         aria-hidden="true"
         style={{
           clipPath: clipInset,
-          transition: instant ? "none" : "clip-path 190ms var(--ease-out)",
+          transition: instant ? "none" : "clip-path 180ms var(--ease-out)",
         }}
         className={`pointer-events-none absolute inset-0 z-20 inline-flex items-center p-0.5 ${overlayBgCls}`}
       >
         {items.map((item) => (
           <div
             key={item.id}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-xs font-semibold"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-medium"
           >
             {item.icon}
             <span>{item.label}</span>
             {typeof item.count === "number" && (
-              <span
-                className={`rounded px-1 py-0.2 font-mono text-[10px] tabular-nums ${countActiveCls}`}
-              >
-                {item.count}
+              <span className={`font-mono text-[11px] tabular-nums ${countActiveCls}`}>
+                ({item.count})
               </span>
             )}
-            {item.hasDot && (
-              <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-            )}
+            {item.hasDot && <span className="h-1.5 w-1.5 rounded-full bg-[#9A3412]" />}
           </div>
         ))}
       </div>

@@ -324,11 +324,13 @@ class Settings(BaseSettings):
         return True
 
     def has_valid_runner_token(self) -> bool:
-        """Return True if a non-empty SANDBOX_RUNNER_TOKEN secret is configured."""
+        """Return True if a non-empty non-placeholder SANDBOX_RUNNER_TOKEN secret is configured."""
         if self.sandbox_runner_token is None:
             return False
         raw = self.sandbox_runner_token.get_secret_value().strip()
-        return bool(raw)
+        if not raw or raw in {"your_token_here", "your_secret_here"} or raw.lower().startswith("changeme"):
+            return False
+        return True
 
     def get_model_pricing(self, model_name: str | None = None) -> tuple[Decimal, Decimal]:
         """Return ``(input_per_1m_usd, output_per_1m_usd)`` Decimal pricing for a model."""

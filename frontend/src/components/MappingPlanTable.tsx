@@ -1,4 +1,4 @@
-import { ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { SchemaMappingPlan, TargetFieldSpec } from "../types/syncforge";
 
@@ -31,150 +31,117 @@ export function MappingPlanTable({ plan, targetSchema }: MappingPlanTableProps) 
     });
   }, [plan, query, requiredOnly, requiredSet]);
 
+  if (!plan) {
+    return null;
+  }
+
   return (
-    <section className="flex flex-col gap-3.5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="flex min-w-0 flex-col gap-3.5 rounded-[2px] border border-[rgba(23,25,28,0.18)] bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
-            Autonomous Field Mapping Plan
+          <h2 className="font-sans text-sm font-semibold text-[#17191C]">
+            Field mapping plan
           </h2>
-          <p className="text-xs text-slate-500">
-            Synthesized strictly from schema metadata &amp; structural format hints
+          <p className="text-xs text-[rgba(23,25,28,0.68)]">
+            Generated from headers and inferred structural hints
           </p>
         </div>
 
-        {plan && (
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter mappings..."
-                className="w-40 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setRequiredOnly((prev) => !prev)}
-              className={`sf-btn rounded-lg border px-2.5 py-1.5 text-[11px] font-medium ${
-                requiredOnly
-                  ? "border-amber-300 bg-amber-50 text-amber-800"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              Required Only
-            </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[rgba(23,25,28,0.5)]"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter fields..."
+              className="w-36 rounded-[2px] border border-[rgba(23,25,28,0.2)] bg-[#F6F7F5] py-1 pl-8 pr-2.5 text-xs text-[#17191C] placeholder:text-[rgba(23,25,28,0.45)] focus:border-[#17191C] focus:bg-white focus:outline-none sm:w-44"
+            />
           </div>
-        )}
+
+          <button
+            type="button"
+            onClick={() => setRequiredOnly((prev) => !prev)}
+            className={`sf-btn rounded-[6px] border px-2.5 py-1 text-xs font-medium ${
+              requiredOnly
+                ? "border-[#9A3412] bg-[#FFFBEB] text-[#9A3412]"
+                : "border-[rgba(23,25,28,0.2)] bg-white text-[rgba(23,25,28,0.75)] hover:text-[#17191C]"
+            }`}
+          >
+            Required only
+          </button>
+        </div>
       </div>
 
-      {!plan ? (
-        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
-          Run synthesis to inspect source &rarr; target transformation rules and confidence
-          meters.
-        </div>
-      ) : (
-        <>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="px-3.5 py-2.5">Source &rarr; Target</th>
-                  <th className="px-3.5 py-2.5">Transformation Rule</th>
-                  <th className="px-3.5 py-2.5 text-right">Confidence</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredMappings.length === 0 ? (
-                  <tr>
-                    <td colSpan={3} className="px-3.5 py-5 text-center text-slate-500">
-                      No mappings match the active filter.
+      <div className="w-full overflow-x-auto rounded-[2px] border border-[rgba(23,25,28,0.14)]">
+        <table className="w-full min-w-[520px] border-collapse text-left text-xs">
+          <thead>
+            <tr className="border-b border-[rgba(23,25,28,0.14)] bg-[#F6F7F5] text-[#17191C]">
+              <th className="px-3.5 py-2.5 font-semibold">Source to target</th>
+              <th className="px-3.5 py-2.5 font-semibold">Transformation rule</th>
+              <th className="px-3.5 py-2.5 text-right font-semibold">Confidence</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[rgba(23,25,28,0.1)]">
+            {filteredMappings.length === 0 ? (
+              <tr>
+                <td colSpan={3} className="px-3.5 py-5 text-center text-[rgba(23,25,28,0.62)]">
+                  No fields match the filter.
+                </td>
+              </tr>
+            ) : (
+              filteredMappings.map((mapping) => {
+                const pct = Math.round(mapping.confidence * 100);
+                const isRequired = requiredSet.has(mapping.target_field);
+                return (
+                  <tr key={mapping.target_field}>
+                    <td className="px-3.5 py-2.5 align-top">
+                      <div className="flex flex-wrap items-baseline gap-1.5 font-mono text-xs">
+                        <span className="text-[rgba(23,25,28,0.72)]">
+                          {mapping.source_fields.join(" + ") || "(derived)"}
+                        </span>
+                        <span className="text-[rgba(23,25,28,0.45)]">-&gt;</span>
+                        <span className="whitespace-nowrap font-semibold text-[#17191C]">
+                          {mapping.target_field}
+                        </span>
+                        {isRequired && (
+                          <span className="whitespace-nowrap rounded-[2px] border border-[#9A3412] bg-[#FFFBEB] px-1 text-[11px] font-medium text-[#9A3412]">
+                            required
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-3.5 py-2.5 align-top text-[rgba(23,25,28,0.82)]">
+                      {mapping.transformation_rule}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-right align-top font-mono text-xs font-medium text-[#17191C] tabular-nums">
+                      {pct}%
                     </td>
                   </tr>
-                ) : (
-                  filteredMappings.map((mapping) => {
-                    const pct = Math.round(mapping.confidence * 100);
-                    const isRequired = requiredSet.has(mapping.target_field);
-                    return (
-                      <tr key={mapping.target_field} className="hover:bg-slate-50/70">
-                        <td className="px-3.5 py-2.5 align-top">
-                          <div className="flex flex-wrap items-center gap-1.5 font-mono">
-                            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
-                              {mapping.source_fields.join(" + ") || "(derived)"}
-                            </span>
-                            <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
-                            <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                              {mapping.target_field}
-                            </span>
-                            {isRequired && (
-                              <span className="rounded border border-amber-200 bg-amber-50 px-1 py-0.2 text-[9px] font-semibold uppercase text-amber-800">
-                                req
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-3.5 py-2.5 align-top text-slate-700">
-                          {mapping.transformation_rule}
-                        </td>
-                        <td className="px-3.5 py-2.5 text-right align-top font-mono">
-                          <div className="inline-flex items-center gap-2">
-                            <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-slate-200 sm:block">
-                              <div
-                                className={`h-full rounded-full ${
-                                  pct >= 90
-                                    ? "bg-emerald-500"
-                                    : pct >= 75
-                                      ? "bg-sky-500"
-                                      : "bg-amber-500"
-                                }`}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <span
-                              className={`inline-block w-10 text-right text-[11px] font-semibold tabular-nums ${
-                                pct >= 90
-                                  ? "text-emerald-700"
-                                  : pct >= 75
-                                    ? "text-sky-700"
-                                    : "text-amber-700"
-                              }`}
-                            >
-                              {pct}%
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
 
-          {(plan.notes || plan.unmapped_source_fields.length > 0) && (
-            <div className="flex flex-col gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-              {plan.notes && (
-                <p>
-                  <span className="font-semibold text-slate-800">Agent Notes:</span>{" "}
-                  {plan.notes}
-                </p>
-              )}
-              {plan.unmapped_source_fields.length > 0 && (
-                <p>
-                  <span className="font-semibold text-slate-800">
-                    Unmapped Source Fields:
-                  </span>{" "}
-                  <span className="font-mono text-slate-600">
-                    {plan.unmapped_source_fields.join(", ")}
-                  </span>
-                </p>
-              )}
-            </div>
+      {(plan.notes || plan.unmapped_source_fields.length > 0) && (
+        <div className="flex flex-col gap-1 border-t border-[rgba(23,25,28,0.12)] pt-3 text-xs text-[rgba(23,25,28,0.72)]">
+          {plan.notes && (
+            <p>
+              <strong className="font-medium text-[#17191C]">Notes:</strong> {plan.notes}
+            </p>
           )}
-        </>
+          {plan.unmapped_source_fields.length > 0 && (
+            <p>
+              <strong className="font-medium text-[#17191C]">Unmapped columns:</strong>{" "}
+              <span className="font-mono">{plan.unmapped_source_fields.join(", ")}</span>
+            </p>
+          )}
+        </div>
       )}
     </section>
   );

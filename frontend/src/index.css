@@ -1,6 +1,33 @@
 @import "tailwindcss";
 
+@theme {
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
 :root {
+  /* Core 6-color Audit Working-Paper Palette */
+  --sf-paper: #f6f7f5;
+  --sf-sheet: #ffffff;
+  --sf-ink: #17191c;
+  --sf-redaction: #0a0a0a;
+  --sf-verified: #166534;
+  --sf-review: #9a3412;
+
+  /* Derived archival rules and secondary ink transparency */
+  --sf-ink-muted: rgba(23, 25, 28, 0.72);
+  --sf-ink-subtle: rgba(23, 25, 28, 0.54);
+  --sf-rule: rgba(23, 25, 28, 0.14);
+  --sf-rule-strong: rgba(23, 25, 28, 0.28);
+
+  /* Two-value geometric radius tokens */
+  --radius-sheet: 2px;
+  --radius-control: 6px;
+
+  /* Emil Kowalski custom easings */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -13,58 +40,53 @@
 
   html,
   body {
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-      Roboto, "Helvetica Neue", Arial, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    font-family: var(--font-sans);
+    background-color: var(--sf-paper);
+    color: var(--sf-ink);
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-serif);
   }
 
   code,
   pre,
+  .font-mono,
   textarea.font-mono,
   input.font-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-      "Liberation Mono", "Courier New", monospace;
+    font-family: var(--font-mono);
     font-variant-ligatures: none;
   }
-}
-
-/* Backgrounds & Grids */
-.bg-hero-grid {
-  background-color: #090d16;
-  background-image:
-    radial-gradient(ellipse 70% 45% at 50% -5%, rgba(16, 185, 129, 0.16), transparent 68%),
-    radial-gradient(rgba(148, 163, 184, 0.085) 1px, transparent 1px);
-  background-size: 100% 100%, 24px 24px;
-}
-
-.bg-security-band {
-  background-color: #090d16;
-  background-image:
-    radial-gradient(ellipse 60% 45% at 50% 105%, rgba(16, 185, 129, 0.13), transparent 70%),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.35), rgba(9, 13, 22, 0.98));
-}
-
-.bg-workbench-canvas {
-  background-color: #f8fafc;
-  background-image:
-    radial-gradient(ellipse 85% 35% at 50% 0%, rgba(16, 185, 129, 0.055), transparent 65%),
-    radial-gradient(rgba(15, 23, 42, 0.038) 1px, transparent 1px);
-  background-size: 100% 100%, 24px 24px;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Tactile Pressable Control (Emil Kowalski principle: responsive :active scale) */
+/* Ledger sheet and hairline divider utility classes */
+.sf-sheet {
+  background-color: var(--sf-sheet);
+  border: 1px solid var(--sf-rule);
+  border-radius: var(--radius-sheet);
+}
+
+.sf-redaction-bar {
+  background-color: var(--sf-redaction);
+  color: transparent;
+  border-radius: 1px;
+  user-select: none;
+}
+
+/* Tactile Pressable Control (Emil Kowalski: crisp scale feedback, GPU transform only) */
 .sf-btn {
   transition:
-    transform 150ms var(--ease-out),
-    background-color 150ms var(--ease-out),
-    border-color 150ms var(--ease-out),
-    color 150ms var(--ease-out);
+    transform 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
   will-change: transform;
 }
 
@@ -83,11 +105,12 @@
   animation: sf-spin 520ms linear infinite;
 }
 
-/* Origin-Aware Popover Entry (Never animate from scale(0) or center) */
+/* Origin-Aware Floating Popover Entry (Shadows strictly reserved for floating elements) */
 .sf-popover {
   transform-origin: top right;
   opacity: 1;
   transform: scale(1) translateY(0);
+  box-shadow: 0 10px 24px -8px rgba(23, 25, 28, 0.14);
   transition:
     transform 180ms var(--ease-out),
     opacity 150ms var(--ease-out);
@@ -105,8 +128,8 @@
   opacity: 1;
   transform: scale(1) translateY(0);
   transition:
-    transform 190ms var(--ease-out),
-    opacity 160ms var(--ease-out);
+    transform 180ms var(--ease-out),
+    opacity 150ms var(--ease-out);
 }
 
 @starting-style {
@@ -116,55 +139,28 @@
   }
 }
 
-/* Short Hero Stagger Cascade (30-40ms steps, <= 240ms total) */
-@keyframes sf-hero-in {
+/* Subtle 150ms blur-opacity crossfade on copy state change */
+@keyframes sf-copy-in {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    opacity: 0.45;
+    filter: blur(1.5px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0);
   }
 }
 
-.sf-hero-stagger {
-  opacity: 0;
-  animation: sf-hero-in 240ms var(--ease-out) forwards;
+.sf-copy-swap {
+  animation: sf-copy-in 150ms var(--ease-out);
 }
 
-.sf-stagger-1 {
-  animation-delay: 0ms;
-}
-.sf-stagger-2 {
-  animation-delay: 40ms;
-}
-.sf-stagger-3 {
-  animation-delay: 80ms;
-}
-.sf-stagger-4 {
-  animation-delay: 120ms;
-}
-
-/* Gate Hover Transformations Exclusively to Pointer-Fine Devices */
-.sf-card-hover {
-  transition:
-    transform 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    background-color 180ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sf-card-hover:hover {
-    transform: translateY(-2px);
-  }
-}
-
-/* Skip Tooltip Delay on Subsequent Hovers Inside a Grouped Toolbar */
+/* Tooltip delay skip on consecutive toolbar hovers */
 .sf-tooltip-bubble {
   opacity: 0;
   transform: scale(0.97) translateY(2px);
   pointer-events: none;
+  box-shadow: 0 8px 20px -6px rgba(23, 25, 28, 0.16);
   transition:
     opacity 125ms var(--ease-out) 240ms,
     transform 125ms var(--ease-out) 240ms;
@@ -180,14 +176,13 @@
   transition-delay: 0ms;
 }
 
-/* Reduced Motion: Preserve opacity/color comprehension, eliminate movement/scales */
+/* Reduced Motion: Preserve opacity/color comprehension, eliminate movement/scales/blur */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .sf-hero-stagger {
-    opacity: 1;
+  .sf-copy-swap {
     animation: none;
   }
 
@@ -197,7 +192,6 @@
 
   .sf-popover,
   .sf-enter-subtle,
-  .sf-card-hover,
   .sf-tooltip-bubble {
     transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
     transform: none !important;
@@ -214,5 +208,5 @@
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+  scrollbar-color: rgba(23, 25, 28, 0.25) transparent;
 }

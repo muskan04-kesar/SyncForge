@@ -30,6 +30,9 @@ jobs:
           echo "SANDBOX_IMAGE=${IMAGE_ID}" >> "$GITHUB_ENV"
           docker pull redis:7-alpine
 
+      - name: Verify facts.json matches backend sources and pytest count
+        run: python ../scripts/generate_facts.py --check --require-live-pytest
+
       - name: Run AST table, verifier invariants, security gates, helpers, and pipeline pytest suites
         run: |
           python -m pytest -v \
@@ -47,7 +50,9 @@ jobs:
             tests/test_compose_profiles_and_smoke.py \
             tests/test_sandbox_helpers.py \
             tests/test_structured_llm_output.py \
-            tests/test_eval_harness.py
+            tests/test_eval_harness.py \
+            tests/test_facts_sync.py \
+            tests/test_security_hardening.py
 
   eval-gate:
     runs-on: ubuntu-latest

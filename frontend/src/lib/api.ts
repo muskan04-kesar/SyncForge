@@ -11,20 +11,6 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
-const DEFAULT_CHECKOUT_URL = "https://checkout.dodopayments.com/syncforge-pro";
-
-export function sanitizeSafeExternalUrl(rawUrl?: string | null): string {
-  const candidate = (rawUrl ?? "").trim();
-  if (candidate.startsWith("https://") || candidate.startsWith("http://")) {
-    return candidate;
-  }
-  return DEFAULT_CHECKOUT_URL;
-}
-
-export const CHECKOUT_URL = sanitizeSafeExternalUrl(
-  import.meta.env.VITE_CHECKOUT_URL ?? DEFAULT_CHECKOUT_URL
-);
-
 export class SyncForgeApiError extends Error {
   readonly status: number;
   readonly errorType: string;
